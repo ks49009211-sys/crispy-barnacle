@@ -5,11 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1d1020">
 <meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💞</text></svg>">
 <title>Our Room</title>
 <link rel="preconnect" href="https://0.peerjs.com">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
 <style>
-:root{--bg:#1d1020;--panel:#2a1830;--line:#432649;--text:#fbeef3;--muted:#b99bb5;--rose:#ff6b95;--rose2:#e04a78;--mine:#ff6b95;--theirs:#3a2342;--ok:#5fd39a;--bad:#ff5a5a}
+:root{--bg:#1d1020;--panel:#2a1830;--line:#432649;--text:#fbeef3;--muted:#b99bb5;--rose:#ff6b95;--rose2:color-mix(in srgb,var(--rose) 80%,#000);--mine:#ff6b95;--theirs:#3a2342;--ok:#5fd39a;--bad:#ff5a5a}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%}
 body{background:var(--bg);color:var(--text);font-family:Georgia,"Times New Roman",serif;display:flex;flex-direction:column;height:100dvh;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
@@ -46,7 +48,7 @@ input[type=text]{width:100%;padding:13px 14px;border-radius:12px;border:1px soli
 .sys{align-self:center;color:var(--muted);font-size:13px}
 #bar{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line)}
 #bar input{flex:1}
-#callBtns{display:flex;gap:8px}
+#callBtns{display:flex;gap:6px}
 #gp{flex:1;overflow:auto;padding:12px;min-height:0;text-align:center}
 #room.gaming #msgs{flex:none;height:96px;border-top:1px solid var(--line)}
 .gh{display:flex;gap:8px;margin-bottom:10px}.gh .btn{flex:1;padding:9px;font-size:14px}.gh input{flex:2}
@@ -62,6 +64,22 @@ input[type=text]{width:100%;padding:13px 14px;border-radius:12px;border:1px soli
 .dg{display:grid;grid-template-columns:16px 1fr 16px 1fr 16px 1fr 16px;grid-template-rows:16px 60px 16px 60px 16px 60px 16px;max-width:300px;margin:0 auto}
 .dt{background:var(--text);border-radius:50%}.ln{border:0;background:var(--line);padding:0;cursor:pointer;border-radius:5px}.ln.on{background:var(--rose)}
 .bx{display:flex;align-items:center;justify-content:center;font-size:26px}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.btn,.c{transition:transform .08s,background .15s}.btn:active,.c:active{transform:scale(.96)}
+#gp{contain:content;overscroll-behavior:contain}
+.m{animation:in .2s}@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.ct{text-align:left;margin:14px 2px 6px;color:var(--muted);font-size:13px}
+.card{font-size:21px;line-height:1.4;margin:16px 4px;animation:in .25s}
+header button{background:none;border:0;font-size:18px;padding:2px 4px;cursor:pointer;color:inherit}
+#qe{display:flex;gap:2px;padding:4px 10px 0;overflow-x:auto;justify-content:center}
+#qe button{background:none;border:0;font-size:22px;padding:2px 7px;cursor:pointer}
+#wb{flex:1;display:flex;flex-direction:column;min-height:0;padding:8px;gap:6px}
+#cv{flex:1;min-height:0;width:100%;background:#120a14;border:1px solid var(--line);border-radius:12px;touch-action:none}
+.wt{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap}
+.wt .btn{padding:6px 10px;font-size:14px}.sw{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);padding:0;cursor:pointer}.sw.on{border-color:#fff}
+.fl{position:fixed;bottom:90px;font-size:32px;pointer-events:none;animation:up 1.8s ease-out forwards;z-index:9}
+@keyframes up{to{transform:translateY(-60vh) scale(1.4);opacity:0}}
+@media(prefers-reduced-motion){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -69,6 +87,7 @@ input[type=text]{width:100%;padding:13px 14px;border-radius:12px;border:1px soli
   <div class="dot" id="dot"></div>
   <h1>Our Room</h1>
   <span id="status">not connected</span>
+  <button id="snd" aria-label="sound">🔔</button><button id="thm" aria-label="theme">🌈</button>
 </header>
 
 <!-- start screen -->
@@ -114,15 +133,18 @@ input[type=text]{width:100%;padding:13px 14px;border-radius:12px;border:1px soli
     </div>
   </div>
   <div id="gp" class="hidden"></div>
+  <div id="wb" class="hidden"><canvas id="cv"></canvas><div class="wt"><span id="cols"></span><button class="btn ghost" id="wclr">🧹 Clear</button><button class="btn ghost" id="wwd">🎲 Word</button><b id="wword"></b></div></div>
   <div id="msgs"></div>
+  <div id="qe"></div>
   <div id="bar">
     <input type="text" id="msgIn" placeholder="Message likho..." autocomplete="off">
     <button class="btn" id="sendBtn">Send</button>
   </div>
   <div style="display:flex;gap:8px;padding:0 12px 10px">
     <div id="callBtns" style="width:100%">
-      <button class="btn ghost" style="flex:1" id="voiceBtn">Voice call</button>
-      <button class="btn ghost" style="flex:1" id="videoBtn">Video call</button>
+      <button class="btn ghost" style="flex:1" id="voiceBtn">📞 Voice</button>
+      <button class="btn ghost" style="flex:1" id="videoBtn">🎥 Video</button>
+      <button class="btn ghost" style="flex:1" id="wbtn">🎨</button>
       <button class="btn" style="flex:1" id="gameBtn">🎮 Games</button>
     </div>
   </div>
@@ -146,7 +168,7 @@ function setStatus(t, on){ $("status").textContent = t; $("dot").classList.toggl
 function sysMsg(t){ prune(); const d = document.createElement("div"); d.className = "sys"; d.textContent = t; $("msgs").appendChild(d); $("msgs").scrollTop = 1e9; }
 function prune(){ const m=$("msgs"); while(m.children.length>200) m.firstChild.remove(); }
 function addMsg(text, who, name){ prune();
-  if (who==="them"){ if(document.hidden){ unread++; document.title="("+unread+") Our Room"; } navigator.vibrate&&navigator.vibrate(30); }
+  if (who==="them"){ if(document.hidden){ unread++; document.title="("+unread+") Our Room"; } navigator.vibrate&&navigator.vibrate(30);beep(); }
   const d = document.createElement("div");
   d.className = "m " + who;
   if (who === "them") { const s = document.createElement("small"); s.textContent = name; d.appendChild(s); }
@@ -231,7 +253,7 @@ function setConn(c){
     else if (d.t === "end") endCall(false);
     else if (d.t === "p") c.send({ t: "q", ts: d.ts });
     else if (d.t === "q") setStatus("connected · " + (Date.now() - d.ts) + "ms", true);
-    else if (d.t === "g") onGame(d);
+    else if (d.t === "g") onGame(d); else onX(d);
   });
   c.on("close", () => {
     if (c.manual) return;
@@ -467,7 +489,7 @@ const G = {
 function render(focus) {
   const gp = $("gp"), keep = {};
   gp.querySelectorAll("input").forEach(i => keep[i.id] = [i.value, document.activeElement === i]);
-  if (!cur) { gp.innerHTML = '<div class="gs">Kya khelna hai? Chat saath mein chalti rahegi 💬</div><div class="menu">' + Object.entries(G).map(([k, g]) => `<button class="btn ghost" data-g="${k}">${g.e}<br>${g.n}</button>`).join("") + "</div>"; return; }
+  if (!cur) { gp.innerHTML = menuHTML(); return; }
   const v = cur.g.view(cur.s);
   gp.innerHTML = `<div class="gh"><button class="btn ghost" id="gmenu">⬅ Menu</button><button class="btn ghost" id="grst">🔁 Phir se</button></div><div class="gs">${v.st}</div>${v.h}`;
   gp.querySelectorAll("input").forEach(i => { const k = keep[i.id]; if (k) i.value = k[0]; if ((k && k[1]) || focus) i.focus(); });
@@ -502,6 +524,122 @@ $("gp").addEventListener("click", e => {
   play(m);
 });
 $("gp").addEventListener("keydown", e => { if (e.key === "Enter" && e.target.tagName === "INPUT") { const b = $("gp").querySelector(`button[data-in="${e.target.id}"]`); if (b) b.click(); } });
+/* ---------- more games ---------- */
+const W=[0,0],T=a=>a.reduce((x,y)=>x+y,0),D6=["⚀","⚁","⚂","⚃","⚄","⚅"],norm=v=>String(v).trim().toLowerCase().replace(/[^a-z0-9 ]/g,"");
+const WIN=w=>w<0?"Draw 🤝":"🏆 "+NM(w)+" jeeta!";
+const RACE=(n,e,N,gen,show,ok,ph)=>({n,e,
+ init:r=>({q:gen(r),i:0,ms:[null,null],pen:0}),on(s){s.t0=performance.now()},
+ pre(s,m){if(m.k!=="a"||s.ms[ME()]!==null)return;if(ok(s.q[s.i],m.v))s.i++;else s.pen++;if(s.i>=N)return Math.round(performance.now()-s.t0)+s.pen*1500;render(true)},
+ mv(s,m,w){if(typeof m==="number"&&s.ms[w]===null)s.ms[w]=m},
+ view:s=>{const[a,b]=s.ms,mine=s.ms[ME()];
+  if(a!==null&&b!==null)return{st:a===b?"Draw 🤝":"🏆 "+NM(a<b?0:1)+" jeeta!",h:`<p style="font-size:18px;line-height:1.8">${NM(0)}: ${(a/1000).toFixed(1)}s<br>${NM(1)}: ${(b/1000).toFixed(1)}s</p>`};
+  return{st:mine!==null?"Tu khatam! "+esc(otherName)+" ka wait…":N+" rounds, tez aur sahi! ("+(s.i+1)+"/"+N+") · galti = +1.5s",h:mine!==null?"":show(s.q[s.i])}}});
+const PQ=(n,e,L,opts,same,diff)=>({n,e,init:r=>({i:Math.floor(r()*L.length),a:[null,null]}),
+ pre:(s,m)=>m.k==="n"?{k:"n",i:Math.floor(Math.random()*L.length)}:m,
+ mv(s,m,w){const d=s.a[0]!==null&&s.a[1]!==null;if(m.k==="p"&&(m.v===0||m.v===1)&&s.a[w]===null)s.a[w]=m.v;else if(m.k==="n"&&d&&m.i>=0&&m.i<L.length){s.i=m.i;s.a=[null,null]}},
+ view:s=>{const d=s.a[0]!==null&&s.a[1]!==null,mine=s.a[ME()];
+  return{st:d?(s.a[0]===s.a[1]?same:diff):mine!==null?esc(otherName)+" soch raha hai…":"Tu kya chunega?",
+   h:`<p class="card">${L[s.i]}</p>`+opts().map((t,i)=>B({k:"p",v:i},t+(d?"<br><small>"+(s.a[ME()]===i?"Tu ":"")+(s.a[1-ME()]===i?esc(otherName):"")+"</small>":""),"btn ghost wide")).join("")+(d?B({k:"n"},"Next ▶","btn wide"):"")}}});
+const CARD=(n,e,L,lbl)=>({n,e,init:()=>({i:-1}),pre:()=>Math.floor(Math.random()*L.length),mv(s,m){if(m>=0&&m<L.length)s.i=m},
+ view:s=>({st:s.i<0?"Card nikalo":"Dono dekho 👀",h:(s.i>=0?`<p class="card">${L[s.i]}</p>`:"")+B("x",lbl,"btn big")})});
+const GK=[["Sabse bada grah kaunsa?","Jupiter","Saturn","Mars","Earth"],["Taj Mahal kis shehar mein hai?","Agra","Delhi","Jaipur","Lucknow"],["India ki rajdhani?","New Delhi","Mumbai","Kolkata","Chennai"],["Paani ka formula?","H2O","CO2","O2","NaCl"],["Sabse bada mahasagar?","Pacific","Atlantic","Indian","Arctic"],["Mona Lisa kisne banayi?","Da Vinci","Picasso","Van Gogh","Monet"],["Ek over mein kitni balls?","6","5","8","10"],["Sabse tez jaanwar?","Cheetah","Lion","Horse","Tiger"],["Rainbow mein kitne rang?","7","5","6","8"],["Pehla insaan chaand par?","Neil Armstrong","Buzz Aldrin","Yuri Gagarin","Rakesh Sharma"],["Duniya ka sabse ooncha pahad?","Everest","K2","Kanchenjunga","Fuji"],["Sabse bada mammal?","Blue Whale","Elephant","Giraffe","Shark"]];
+const FL=[["🇮🇳","India"],["🇯🇵","Japan"],["🇧🇷","Brazil"],["🇫🇷","France"],["🇩🇪","Germany"],["🇨🇦","Canada"],["🇦🇺","Australia"],["🇮🇹","Italy"],["🇪🇸","Spain"],["🇲🇽","Mexico"],["🇰🇷","South Korea"],["🇪🇬","Egypt"],["🇹🇭","Thailand"]];
+const EG=[["🦁👑","lion king"],["❄️👸","frozen"],["🕷️🕸️🧑","spiderman|spider man"],["🚢🧊💔","titanic"],["🦇🌃","batman"],["🍫🏭","willy wonka|charlie and the chocolate factory"],["🐠🔍","finding nemo|nemo"],["⚡👓🧙","harry potter"],["🦖🏞️","jurassic park"],["🧞🪔","aladdin"]];
+const TS=["love is in the air tonight","you make my heart smile","chai tastes better with you","stars shine bright at night","pizza and movie tonight","sweet dreams my love","good vibes only today","lets dance in the rain"];
+const OP=[["😀","😃"],["🌕","🌝"],["🔵","🟣"],["🟥","🟧"],["🐱","🐈"],["💙","💜"],["🍊","🍑"],["🕐","🕑"]];
+const quiz=(gen)=>[r=>gen(r),q=>`<p class="card">${q.q}</p>`+q.o.map(o=>B({k:"a",v:o},o,"btn ghost wide")).join(""),(q,v)=>v===q.a];
+const gq=quiz(r=>shuf(GK.slice(),r).slice(0,5).map(x=>({q:x[0],o:shuf(x.slice(1),r),a:x[1]})));
+const fq=quiz(r=>shuf(FL.slice(),r).slice(0,5).map(x=>{const o=shuf(FL.filter(y=>y!==x).map(y=>y[1]),r).slice(0,3);o.push(x[1]);return{q:`<span style="font-size:64px">${x[0]}</span>`,o:shuf(o,r),a:x[1]}}));
+const CQ=[["Pasandida drink?","Chai","Coffee","Juice","Cold drink"],["Subah ya raat?","Subah","Raat","Dopahar","Shaam"],["Favourite season?","Garmi","Sardi","Barsaat","Basant"],["Holiday kahan?","Pahaad","Beach","Shehar","Gaon"],["Khana?","Meetha","Teekha","Namkeen","Khatta"],["Movie type?","Romance","Comedy","Horror","Action"],["Weekend plan?","Ghar pe aaram","Bahar ghoomna","Dosto ke saath","Sona"]];
+const fb=(g,c)=>{let e=0,a=Array(7).fill(0),b=Array(7).fill(0),w=0;for(let i=0;i<4;i++){if(g[i]===c[i])e++;else{a[g[i]]++;b[c[i]]++}}for(let d=1;d<=6;d++)w+=Math.min(a[d],b[d]);return[e,w]};
+Object.assign(G,{
+ gom:{n:"Gomoku (5 line)",e:"⭕",init:r=>({b:Array(81).fill(0),t:r()<.5?0:1,w:null}),
+  mv(s,m,w){if(s.w!==null||s.t!==w||!(m>=0&&m<81)||s.b[m])return;s.b[m]=w+1;const x0=m%9,y0=m/9|0;
+   const win=[[1,0],[0,1],[1,1],[1,-1]].some(([dx,dy])=>{let n=1;for(const g of[1,-1]){let x=x0+dx*g,y=y0+dy*g;while(x>=0&&x<9&&y>=0&&y<9&&s.b[y*9+x]===w+1){n++;x+=dx*g;y+=dy*g}}return n>=5});
+   s.w=win?w:s.b.every(Boolean)?-1:null;if(s.w===null)s.t=1-w},
+  view:s=>({st:s.w===null?TURN(s.t)+" · 5 ek line mein bana":WIN(s.w),h:`<div class="g g9">${s.b.map((v,i)=>B(i,["&nbsp;","🔴","🔵"][v],"c sm")).join("")}</div>`})},
+ pig:{n:"Pig Dice",e:"🐷",init:r=>({t:r()<.5?0:1,sc:[0,0],tp:0,l:0,w:null}),
+  pre:(s,m)=>m==="r"?{k:"r",v:1+Math.floor(Math.random()*6)}:m,
+  mv(s,m,w){if(s.w!==null||s.t!==w)return;if(m.k==="r"&&m.v>=1&&m.v<=6){s.l=m.v;if(m.v===1){s.tp=0;s.t=1-w}else s.tp+=m.v}else if(m==="h"){s.sc[w]+=s.tp;s.tp=0;s.l=0;if(s.sc[w]>=50)s.w=w;else s.t=1-w}},
+  view:s=>({st:SC(s.sc)+"<br>"+(s.w!==null?WIN(s.w):TURN(s.t)+" · 50 pehle jeeta, 1 aaya to turn ka sab gaya"),h:`<p style="font-size:56px">${s.l?D6[s.l-1]:"🎲"}</p><p>Is turn: <b>${s.tp}</b></p>`+(s.w===null&&s.t===ME()?`<div class="gh">${B("r","🎲 Roll","btn")}${B("h","✋ Hold","btn ghost")}</div>`:"")})},
+ bj:{n:"Blackjack 21",e:"🃏",init:()=>({h:[[],[]],d:[0,0]}),
+  pre:(s,m)=>m==="h"?(s.d[ME()]?undefined:{v:1+Math.floor(Math.random()*11)}):m,
+  mv(s,m,w){if(s.d[w])return;if(m==="s")s.d[w]=1;else if(m&&m.v>=1&&m.v<=11){s.h[w].push(m.v);if(T(s.h[w])>21)s.d[w]=1}},
+  view:s=>{const me=ME(),o=1-me,t=[T(s.h[0]),T(s.h[1])],done=s.d[0]&&s.d[1],v=t.map(x=>x>21?-1:x),win=v[0]===v[1]?-1:v[0]>v[1]?0:1;
+   return{st:done?WIN(win):s.d[me]?"Wait… "+esc(otherName)+" kar raha hai":"Hit ya Stand? 21 ke paas jeeto, upar gaye to haare",
+    h:`<p style="font-size:20px">Teri hand: ${s.h[me].join(" + ")||"—"} = <b>${t[me]}</b>${t[me]>21?" 💥":""}</p><p>${esc(otherName)}: ${done?(s.h[o].join(" + ")||"—")+" = "+t[o]:s.h[o].length+" cards"}</p>`+(s.d[me]?"":`<div class="gh">${B("h","Hit 🃏","btn")}${B("s","Stand ✋","btn ghost")}</div>`)}}},
+ mast:{n:"Code Breaker",e:"🔐",init:r=>({c:null,sr:r()<.5?0:1,g:[]}),
+  mv(s,m,w){const v=String(m.v||"");if(!/^[1-6]{4}$/.test(v))return;if(m.k==="s"&&w===s.sr&&!s.c)s.c=v;else if(m.k==="g"&&s.c&&w!==s.sr&&s.g.length<8&&s.g[s.g.length-1]!==s.c)s.g.push(v)},
+  view:s=>{const im=ME()===s.sr,o=esc(otherName),won=s.g[s.g.length-1]===s.c&&s.c,over=s.g.length>=8&&!won;
+   const rows=s.g.map(g=>{const[e,w]=fb(g,s.c);return`<div style="font-size:18px;margin:3px">${g} &nbsp; 🟢${e} 🟡${w}</div>`}).join("");
+   if(!s.c)return{st:im?"4 digit ka code daal (digits 1–6)":o+" code bana raha hai…",h:im?IN("mc","e.g. 1234","Set","s"):""};
+   return{st:won?"🎉 "+s.g.length+" guesses mein toda!":over?"💀 Haar gaye! Code: "+s.c:im?o+" guess kar raha hai…":"Code toad (4 digits, 1–6) · "+(8-s.g.length)+" chances",
+    h:(im?`<p>Tera code: <b>${s.c}</b></p>`:won||over?"":IN("mg","Guess","Go","g"))+rows+"<p class=\"gs\">🟢 sahi jagah · 🟡 galat jagah</p>"}}},
+ cq:{n:"Kitna Jaante Ho",e:"💞",init:r=>({q:shuf(CQ.slice(),r).slice(0,6),i:0,o:null,g:null,sc:0}),
+  mv(s,m,w){const ow=s.i%2,ok=m.v>=0&&m.v<4;if(m.k==="o"&&w===ow&&s.o===null&&ok)s.o=m.v;else if(m.k==="g"&&w!==ow&&s.o!==null&&s.g===null&&ok)s.g=m.v;else if(m.k==="n"&&s.g!==null){if(s.g===s.o)s.sc++;s.i++;s.o=s.g=null}},
+  view:s=>{const L=s.q.length;if(s.i>=L)return{st:`💞 ${s.sc}/${L} sahi! `+(s.sc>=L-1?"Ekdum perfect jodi!":s.sc>=L/2?"Achha jaante ho ek dusre ko":"Aur baatein karo 😄"),h:""};
+   const q=s.q[s.i],im=ME()===s.i%2,o=esc(otherName),rev=s.g!==null;
+   return{st:`(${s.i+1}/${L}) `+(rev?(s.g===s.o?"🎯 Sahi guess!":"❌ Galat!"):s.o===null?(im?"Apne baare mein chun":o+" apne baare mein chun raha hai…"):im?o+" guess kar raha hai…":o+" ne chun liya, ab guess kar"),
+    h:`<p class="card">${q[0]}</p>`+q.slice(1).map((t,i)=>B({k:im?"o":"g",v:i},t+((rev||im)&&i===s.o?" ✅":"")+(rev&&i===s.g?" 👆":""),"btn ghost wide")).join("")+(rev?B({k:"n"},"Next ▶","btn wide"):"")}}},
+ wml:PQ("Who's More Likely","🙋",["Kaun zyada late hota hai?","Kaun pehle sorry bolega?","Kaun zyada khata hai?","Kaun zyada rota hai?","Kaun zyada phone use karta hai?","Kaun pehle sota hai?","Kaun zyada shopping karta hai?","Kaun pehle I love you bola?"],()=>[NM(0),NM(1)],"Same jawab! 💞","Alag soch 😄"),
+ nhie:PQ("Never Have I Ever","🙈",["Kabhi class bunk ki?","Kabhi kisi ka message ignore kiya?","Kabhi raat bhar movie dekhi?","Kabhi galat jagah pe so gaye?","Kabhi bina bataye ghar se bahar nikle?","Kabhi shower mein gaana gaya?","Kabhi kisi ki photo chupke se li?","Kabhi jhooth bolke bahana banaya?"],()=>["Maine kiya 🙋","Kabhi nahi 🙅"],"Same! 😏","Alag nikle 😄"),
+ deep:CARD("Deep Talk","💭",["Tere liye perfect din kaisa hota hai?","Ek cheez jo tu mere baare mein badalna chahta/chahti hai?","Teri sabse bada sapna kya hai?","Humari pehli yaad kya hai?","Kaun si cheez tujhe sabse zyada khushi deti hai?","Ek cheez jiske liye tu grateful hai?","10 saal baad hum kahan honge?","Tujhe kab laga ki hum special hain?"],"Next card 💌"),
+ date:CARD("Date Idea","🌹",["Ghar pe candlelight dinner banao","Raat ko chhat pe stargazing","Saath mein koi naya recipe try karo","Long drive aur gaane","Purani photos dekho aur yaadein share karo","Ek dusre ko letter likho","Bina phone ke ek ghanta","Picnic ya street food crawl"],"Idea do 🎲"),
+ coin:CARD("Coin Flip","🪙",["Heads 🪙","Tails 🪙"],"Flip 🪙"),
+ ball:CARD("Magic 8-Ball","🎱",["Haan, pakka ✅","Bilkul nahi ❌","Shayad 🤷","Phir se pooch 🔁","Lagta to hai 👀","Mat soch, kar 🔥","Abhi nahi ⏳","Dil se pooch 💗"],"Sawal pooch, phir dabao 🎱"),
+ typ:RACE("Typing Race","⌨️",3,r=>shuf(TS.slice(),r).slice(0,3),q=>`<p class="card">${q}</p>`+IN("ty","Yahan type kar","OK","a","text"),(q,v)=>norm(v)===q),
+ odd:RACE("Odd One Out","🔍",5,r=>Array.from({length:5},()=>({p:Math.floor(r()*OP.length),i:Math.floor(r()*16)})),q=>`<div class="g g4">${Array.from({length:16},(_,i)=>B({k:"a",v:i},OP[q.p][i===q.i?1:0])).join("")}</div>`,(q,v)=>v===q.i),
+ emo:RACE("Emoji Guess","🎬",5,r=>shuf(EG.slice(),r).slice(0,5),q=>`<p style="font-size:52px;margin:10px">${q[0]}</p>`+IN("eg","Kaunsi movie?","OK","a","text"),(q,v)=>q[1].split("|").includes(norm(v))),
+ gk:RACE("GK Quiz","🧠",5,...gq),
+ flag:RACE("Flag Quiz","🚩",5,...fq)
+});
+const CAT={ttt:0,c4:0,gom:0,dots:0,nim:0,mem:0,hang:0,mast:0,rps:1,dice:1,pig:1,bj:1,num:1,coin:1,ball:1,tap:2,tapb:2,math:2,scr:2,typ:2,odd:2,emo:2,gk:2,flag:2};
+const CT=["🎯 Board & Strategy","🎲 Luck & Cards","⚡ Speed Race","💞 Couple Fun"];
+function menuHTML(){const ks=Object.keys(G);let h=`<div class="gs">🏆 Tu ${W[0]} – ${W[1]} ${esc(otherName)}</div>`+B("x","🎲 Surprise me","btn wide").replace("data-m='\"x\"'",`data-g="${ks[Math.floor(Math.random()*ks.length)]}"`);
+ for(let c=0;c<4;c++)h+=`<div class="ct">${CT[c]}</div><div class="menu">${ks.filter(k=>(CAT[k]??3)===c).map(k=>`<button class="btn ghost" data-g="${k}">${G[k].e}<br>${G[k].n}</button>`).join("")}</div>`;return h}
+
+/* ---------- smooth render + win tracking ---------- */
+const _render=render;let _rf=0,_fc=false;
+render=function(f){_fc=_fc||!!f;if(_rf)return;_rf=requestAnimationFrame(()=>{_rf=0;const ff=_fc;_fc=false;_render(ff);winCheck()})};
+function winCheck(){if(!cur)return;const t=(($("gp").querySelector(".gs")||{}).textContent)||"",w=t.includes("🏆");
+ if(w&&!cur.w){cur.w=1;if(t.includes("🏆 Tu ")){W[0]++;fly("🎉",8);beep(880,.15)}else W[1]++}else if(!w)cur.w=0}
+const _ogp=openGP;openGP=v=>{if(v&&wbOpen)wbShow(false);_ogp(v)};
+const _og=onGame;onGame=d=>{_og(d);if(d.k==="m")beep(520,.05)};
+
+/* ---------- fx, sound, theme, typing ---------- */
+let AC,snd=true,wbOpen=false,tyT,lt=0,ti=0;try{snd=localStorage.sn!=="0";ti=+localStorage.th||0}catch(e){}
+function beep(f=660,d=.08){if(!snd)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.value=.05;o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+function fly(e,n=1){for(let i=0;i<n;i++){if(document.querySelectorAll(".fl").length>40)return;const x=document.createElement("span");x.className="fl";x.textContent=e;x.style.left=10+Math.random()*80+"%";x.style.animationDelay=i*70+"ms";x.addEventListener("animationend",()=>x.remove());document.body.appendChild(x)}}
+const AL=["#ff6b95","#7aa7ff","#5fd39a","#ffb35c","#b58cff"];
+function setTh(){document.documentElement.style.setProperty("--rose",AL[ti]);document.documentElement.style.setProperty("--mine",AL[ti])}setTh();
+$("thm").onclick=()=>{ti=(ti+1)%AL.length;setTh();try{localStorage.th=ti}catch(e){}};
+$("snd").textContent=snd?"🔔":"🔕";
+$("snd").onclick=()=>{snd=!snd;$("snd").textContent=snd?"🔔":"🔕";try{localStorage.sn=snd?1:0}catch(e){}};
+$("qe").innerHTML=["❤️","😘","😂","😮","🔥","👏","🥺","🎉"].map(e=>`<button>${e}</button>`).join("");
+$("qe").onclick=e=>{const b=e.target.closest("button");if(!b)return;fly(b.textContent,3);beep(740,.05);if(conn&&conn.open)conn.send({t:"fx",e:b.textContent})};
+$("msgIn").addEventListener("input",()=>{const n=Date.now();if(conn&&conn.open&&n-lt>2000){lt=n;conn.send({t:"ty"})}});
+
+/* ---------- whiteboard (draw & guess) ---------- */
+const cv=$("cv"),cx=cv.getContext("2d"),CL=["#ffffff","#ff6b95","#5fd39a","#7aa7ff","#ffd166","#b58cff","#120a14"],WR=["Hathi","Chai","Pizza","Chaand","Cycle","Phool","Ghar","Machhli","Cricket","Ice cream","Cartoon","Tree"];
+let col=CL[0],pen=null,strokes=[],buf=[],fl=0;
+$("cols").innerHTML=CL.map((c,i)=>`<button class="sw${i?"":" on"}" data-c="${c}" style="background:${c}" aria-label="color"></button>`).join("");
+$("cols").onclick=e=>{const b=e.target.closest("button");if(!b)return;col=b.dataset.c;$("cols").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b))};
+function seg(a){cx.strokeStyle=a.c;cx.lineWidth=a.c==="#120a14"?24:4;cx.lineCap="round";cx.beginPath();cx.moveTo(a.a*cv.width,a.b*cv.height);cx.lineTo(a.x*cv.width,a.y*cv.height);cx.stroke()}
+const pos=e=>{const r=cv.getBoundingClientRect();return{x:Math.round((e.clientX-r.left)/r.width*1e4)/1e4,y:Math.round((e.clientY-r.top)/r.height*1e4)/1e4}};
+cv.addEventListener("pointerdown",e=>{cv.setPointerCapture(e.pointerId);pen=pos(e)});
+cv.addEventListener("pointermove",e=>{if(!pen)return;const p=pos(e),a={a:pen.x,b:pen.y,x:p.x,y:p.y,c:col};pen=p;seg(a);strokes.push(a);if(strokes.length>4000)strokes.shift();buf.push(a);
+ if(!fl){fl=1;requestAnimationFrame(()=>{fl=0;if(conn&&conn.open)conn.send({t:"d",s:buf});buf=[]})}});
+["pointerup","pointercancel"].forEach(t=>cv.addEventListener(t,()=>{pen=null}));
+function clr(){cx.clearRect(0,0,cv.width,cv.height)}
+function wbShow(v){if(v&&gpOpen)_ogp(false);wbOpen=v;$("wb").classList.toggle("hidden",!v);$("room").classList.toggle("gaming",v||gpOpen);$("wbtn").textContent="🎨";if(v){cv.width=cv.clientWidth;cv.height=cv.clientHeight;strokes.forEach(seg)}}
+$("wbtn").onclick=()=>wbShow(!wbOpen);
+$("wclr").onclick=()=>{strokes=[];clr();if(conn&&conn.open)conn.send({t:"dc"})};
+$("wwd").onclick=()=>{$("wword").textContent=WR[Math.floor(Math.random()*WR.length)]};
+function onX(d){
+ if(d.t==="ty"){const p=$("status").textContent;$("status").textContent=otherName+" typing…";clearTimeout(tyT);tyT=setTimeout(()=>setStatus("connected",true),2500)}
+ else if(d.t==="fx"){fly(String(d.e).slice(0,4),3);beep(880,.06)}
+ else if(d.t==="d"&&Array.isArray(d.s)){d.s.slice(0,200).forEach(a=>{if(a&&[a.a,a.b,a.x,a.y].every(n=>typeof n==="number")&&/^#[0-9a-f]{6}$/i.test(a.c)){strokes.push(a);if(strokes.length>4000)strokes.shift();seg(a)}});if(!wbOpen)$("wbtn").textContent="🎨•"}
+ else if(d.t==="dc"){strokes=[];clr()}}
 </script>
 </body>
 </html>
