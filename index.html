@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Our Room</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
+<style>
+:root{--bg:#1d1020;--panel:#2a1830;--line:#432649;--text:#fbeef3;--muted:#b99bb5;--rose:#ff6b95;--rose2:#e04a78;--mine:#ff6b95;--theirs:#3a2342;--ok:#5fd39a;--bad:#ff5a5a}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--text);font-family:Georgia,"Times New Roman",serif;display:flex;flex-direction:column;height:100dvh;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+button,input{font:inherit}
+header{padding:12px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+header h1{font-size:20px;font-weight:600;flex:1}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--muted)}
+.dot.on{background:var(--ok)}
+#status{font-size:13px;color:var(--muted)}
+.screen{flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:24px;max-width:480px;width:100%;margin:0 auto}
+.screen h2{font-size:28px;line-height:1.2}
+.screen p{color:var(--muted);line-height:1.5}
+input[type=text]{width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--text)}
+.btn{padding:13px 18px;border:0;border-radius:12px;background:var(--rose);color:#2b0b17;font-weight:700;cursor:pointer}
+.btn:active{background:var(--rose2)}
+.btn.ghost{background:var(--panel);color:var(--text);border:1px solid var(--line)}
+.btn.bad{background:var(--bad);color:#fff}
+.linkbox{background:var(--panel);border:1px dashed var(--line);border-radius:12px;padding:12px;word-break:break-all;font-size:14px}
+.hidden{display:none!important}
+#room{flex:1;display:flex;flex-direction:column;min-height:0}
+#callArea{position:relative;background:#000;height:42%;min-height:200px;flex:none}
+#remote{width:100%;height:100%;object-fit:cover;background:#000}
+#local{position:absolute;right:10px;bottom:62px;width:92px;height:128px;object-fit:cover;border-radius:12px;border:2px solid var(--rose);background:#111;transform:scaleX(-1)}
+#audioOnly{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--muted);background:var(--bg)}
+#callBar{position:absolute;left:0;right:0;bottom:8px;display:flex;justify-content:center;gap:10px}
+#callBar .btn{padding:10px 14px;font-size:14px}
+#incoming{background:var(--panel);border-bottom:1px solid var(--line);padding:12px 16px;display:flex;gap:10px;align-items:center}
+#incoming span{flex:1}
+#msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px;min-height:0}
+.m{max-width:80%;padding:9px 13px;border-radius:16px;line-height:1.4;word-wrap:break-word;white-space:pre-wrap}
+.m.me{align-self:flex-end;background:var(--mine);color:#2b0b17;border-bottom-right-radius:4px}
+.m.them{align-self:flex-start;background:var(--theirs);border-bottom-left-radius:4px}
+.m small{display:block;font-size:11px;opacity:.7;margin-bottom:2px}
+.sys{align-self:center;color:var(--muted);font-size:13px}
+#bar{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line)}
+#bar input{flex:1}
+#callBtns{display:flex;gap:8px}
+</style>
+</head>
+<body>
+<header>
+  <div class="dot" id="dot"></div>
+  <h1>Our Room</h1>
+  <span id="status">not connected</span>
+</header>
+
+<!-- start screen -->
+<div class="screen" id="start">
+  <h2>Ek private room, sirf tum dono ke liye.</h2>
+  <p>Chat, voice call aur video call. Login nahi, app nahi.</p>
+  <input type="text" id="name" placeholder="Tera naam" maxlength="20">
+  <button class="btn" id="createBtn">Room banao</button>
+</div>
+
+<!-- host waiting screen -->
+<div class="screen hidden" id="share">
+  <h2>Room ready hai.</h2>
+  <p>Ye link usko bhej. Wo kholte hi connect ho jayegi. Ye page khula rakh.</p>
+  <div class="linkbox" id="link">...</div>
+  <button class="btn" id="shareBtn">WhatsApp / Share</button>
+  <button class="btn ghost" id="copyBtn">Link copy karo</button>
+</div>
+
+<!-- guest join screen -->
+<div class="screen hidden" id="join">
+  <h2>Room mein aao.</h2>
+  <p>Naam likho aur join dabao.</p>
+  <input type="text" id="gname" placeholder="Tera naam" maxlength="20">
+  <button class="btn" id="joinBtn">Join karo</button>
+</div>
+
+<!-- room -->
+<div id="room" class="hidden">
+  <div id="incoming" class="hidden">
+    <span id="incText">Call aa rahi hai</span>
+    <button class="btn" id="accBtn">Uthao</button>
+    <button class="btn bad" id="decBtn">Cut</button>
+  </div>
+  <div id="callArea" class="hidden">
+    <video id="remote" autoplay playsinline></video>
+    <div id="audioOnly" class="hidden">Voice call chal rahi hai</div>
+    <video id="local" autoplay playsinline muted></video>
+    <div id="callBar">
+      <button class="btn ghost" id="muteBtn">Mute</button>
+      <button class="btn ghost" id="camBtn">Camera off</button>
+      <button class="btn bad" id="endBtn">End</button>
+    </div>
+  </div>
+  <div id="msgs"></div>
+  <div id="bar">
+    <input type="text" id="msgIn" placeholder="Message likho..." autocomplete="off">
+    <button class="btn" id="sendBtn">Send</button>
+  </div>
+  <div style="display:flex;gap:8px;padding:0 12px 10px">
+    <div id="callBtns" style="width:100%">
+      <button class="btn ghost" style="flex:1" id="voiceBtn">Voice call</button>
+      <button class="btn ghost" style="flex:1" id="videoBtn">Video call</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const ICE = { config: { iceServers: [
+  { urls: "stun:stun.l.google.com:19302" },
+  { urls: "stun:stun1.l.google.com:19302" },
+  { urls: "turn:openrelay.metered.ca:80", username: "openrelayproject", credential: "openrelayproject" },
+  { urls: "turn:openrelay.metered.ca:443", username: "openrelayproject", credential: "openrelayproject" },
+  { urls: "turn:openrelay.metered.ca:443?transport=tcp", username: "openrelayproject", credential: "openrelayproject" }
+]}};
+
+let peer, conn, call, localStream, pendingCall, myName = "Me", otherName = "Wo";
+const roomParam = new URLSearchParams(location.search).get("room");
+
+function show(id){ ["start","share","join"].forEach(s => $(s).classList.toggle("hidden", s !== id)); $("room").classList.toggle("hidden", id !== "room"); }
+function setStatus(t, on){ $("status").textContent = t; $("dot").classList.toggle("on", !!on); }
+function sysMsg(t){ const d = document.createElement("div"); d.className = "sys"; d.textContent = t; $("msgs").appendChild(d); $("msgs").scrollTop = 1e9; }
+function addMsg(text, who, name){
+  const d = document.createElement("div");
+  d.className = "m " + who;
+  if (who === "them") { const s = document.createElement("small"); s.textContent = name; d.appendChild(s); }
+  d.appendChild(document.createTextNode(text));
+  $("msgs").appendChild(d); $("msgs").scrollTop = 1e9;
+}
+
+/* ---------- start ---------- */
+if (roomParam) show("join"); else show("start");
+
+$("createBtn").onclick = () => {
+  myName = $("name").value.trim() || "Me";
+  const id = "kl" + Math.random().toString(36).slice(2, 8);
+  peer = new Peer(id, ICE);
+  wirePeer();
+  peer.on("open", () => {
+    const url = location.origin + location.pathname + "?room=" + id;
+    $("link").textContent = url;
+    show("share");
+    setStatus("wait kar raha hai...", false);
+  });
+  peer.on("connection", c => { if (conn) { c.close(); return; } setConn(c); show("room"); });
+};
+
+$("shareBtn").onclick = () => {
+  const url = $("link").textContent;
+  if (navigator.share) navigator.share({ title: "Our Room", text: "Aa jao, room mein baat karte hain:", url }).catch(()=>{});
+  else window.open("https://wa.me/?text=" + encodeURIComponent("Aa jao, room mein baat karte hain: " + url));
+};
+$("copyBtn").onclick = async () => {
+  try { await navigator.clipboard.writeText($("link").textContent); $("copyBtn").textContent = "Copy ho gaya"; } catch(e){ $("copyBtn").textContent = "Link ko dabake copy karo"; }
+};
+
+$("joinBtn").onclick = () => {
+  myName = $("gname").value.trim() || "Me";
+  setStatus("connect ho raha hai...", false);
+  peer = new Peer(undefined, ICE);
+  wirePeer();
+  peer.on("open", () => {
+    const c = peer.connect(roomParam, { reliable: true });
+    setConn(c);
+    show("room");
+    setTimeout(() => { if (!c.open) sysMsg("Connect nahi hua. Dusra banda page khula rakhe, ya network badal ke try karo."); }, 12000);
+  });
+};
+
+function wirePeer(){
+  peer.on("call", c => {
+    if (call || pendingCall) { c.close(); return; }
+    pendingCall = c;
+    const isVideo = c.metadata && c.metadata.video;
+    $("incText").textContent = otherName + (isVideo ? " video call kar rahi hai" : " voice call kar rahi hai");
+    $("incoming").classList.remove("hidden");
+  });
+  peer.on("error", e => {
+    if (e.type === "peer-unavailable") sysMsg("Room nahi mila. Link sahi hai? Banane wala page khula rakhe.");
+    else sysMsg("Error: " + e.type);
+  });
+  peer.on("disconnected", () => { try { peer.reconnect(); } catch(e){} });
+}
+
+/* ---------- chat ---------- */
+function setConn(c){
+  conn = c;
+  c.on("open", () => {
+    setStatus("connected", true);
+    sysMsg("Connected. Ab baat karo.");
+    c.send({ t: "hello", name: myName });
+  });
+  c.on("data", d => {
+    if (d.t === "hello") { otherName = d.name || "Wo"; }
+    else if (d.t === "chat") addMsg(d.text, "them", otherName);
+    else if (d.t === "end") endCall(false);
+  });
+  c.on("close", () => { setStatus("disconnect ho gaya", false); sysMsg(otherName + " chali gayi."); endCall(false); });
+}
+function sendChat(){
+  const v = $("msgIn").value.trim();
+  if (!v || !conn || !conn.open) return;
+  conn.send({ t: "chat", text: v });
+  addMsg(v, "me");
+  $("msgIn").value = "";
+}
+$("sendBtn").onclick = sendChat;
+$("msgIn").addEventListener("keydown", e => { if (e.key === "Enter") sendChat(); });
+
+/* ---------- calls ---------- */
+async function getMedia(video){
+  try {
+    return await navigator.mediaDevices.getUserMedia({ audio: true, video: video ? { facingMode: "user" } : false });
+  } catch(e){
+    sysMsg("Mic/camera ki permission nahi mili. Browser settings mein allow karo.");
+    return null;
+  }
+}
+async function startCall(video){
+  if (!conn || !conn.open) { sysMsg("Pehle connect hona padega."); return; }
+  if (call) return;
+  localStream = await getMedia(video);
+  if (!localStream) return;
+  call = peer.call(conn.peer, localStream, { metadata: { video } });
+  bindCall(call, video);
+}
+$("voiceBtn").onclick = () => startCall(false);
+$("videoBtn").onclick = () => startCall(true);
+
+$("accBtn").onclick = async () => {
+  const c = pendingCall; if (!c) return;
+  const video = !!(c.metadata && c.metadata.video);
+  $("incoming").classList.add("hidden");
+  localStream = await getMedia(video);
+  if (!localStream) { c.close(); pendingCall = null; return; }
+  c.answer(localStream);
+  call = c; pendingCall = null;
+  bindCall(call, video);
+};
+$("decBtn").onclick = () => { if (pendingCall) pendingCall.close(); pendingCall = null; $("incoming").classList.add("hidden"); };
+
+function bindCall(c, video){
+  $("callArea").classList.remove("hidden");
+  $("local").classList.toggle("hidden", !video);
+  $("camBtn").classList.toggle("hidden", !video);
+  $("audioOnly").classList.toggle("hidden", video);
+  $("muteBtn").textContent = "Mute";
+  $("camBtn").textContent = "Camera off";
+  if (video) $("local").srcObject = localStream;
+  c.on("stream", rs => { $("remote").srcObject = rs; $("remote").play().catch(()=>{}); });
+  c.on("close", () => endCall(false));
+  c.on("error", () => endCall(false));
+}
+function endCall(notify){
+  if (notify && conn && conn.open) conn.send({ t: "end" });
+  if (call) { try { call.close(); } catch(e){} call = null; }
+  if (pendingCall) { pendingCall = null; $("incoming").classList.add("hidden"); }
+  if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
+  $("remote").srcObject = null; $("local").srcObject = null;
+  $("callArea").classList.add("hidden");
+}
+$("endBtn").onclick = () => endCall(true);
+$("muteBtn").onclick = () => {
+  if (!localStream) return;
+  const t = localStream.getAudioTracks()[0]; if (!t) return;
+  t.enabled = !t.enabled;
+  $("muteBtn").textContent = t.enabled ? "Mute" : "Unmute";
+};
+$("camBtn").onclick = () => {
+  if (!localStream) return;
+  const t = localStream.getVideoTracks()[0]; if (!t) return;
+  t.enabled = !t.enabled;
+  $("camBtn").textContent = t.enabled ? "Camera off" : "Camera on";
+};
+</script>
+</body>
+</html>
