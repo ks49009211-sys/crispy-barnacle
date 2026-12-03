@@ -3,7 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d1020">
+<meta name="color-scheme" content="dark">
 <title>Our Room</title>
+<link rel="preconnect" href="https://0.peerjs.com">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
 <style>
 :root{--bg:#1d1020;--panel:#2a1830;--line:#432649;--text:#fbeef3;--muted:#b99bb5;--rose:#ff6b95;--rose2:#e04a78;--mine:#ff6b95;--theirs:#3a2342;--ok:#5fd39a;--bad:#ff5a5a}
@@ -44,6 +47,21 @@ input[type=text]{width:100%;padding:13px 14px;border-radius:12px;border:1px soli
 #bar{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line)}
 #bar input{flex:1}
 #callBtns{display:flex;gap:8px}
+#gp{flex:1;overflow:auto;padding:12px;min-height:0;text-align:center}
+#room.gaming #msgs{flex:none;height:96px;border-top:1px solid var(--line)}
+.gh{display:flex;gap:8px;margin-bottom:10px}.gh .btn{flex:1;padding:9px;font-size:14px}.gh input{flex:2}
+.gs{margin:4px 0 10px;color:var(--muted);line-height:1.4}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:10px}.menu .btn{padding:16px 6px;line-height:1.5}
+.g{display:grid;gap:6px;max-width:340px;margin:0 auto}
+.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}.g7{grid-template-columns:repeat(7,1fr);gap:3px}
+.c{aspect-ratio:1;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:10px;font-size:28px;cursor:pointer;padding:0}
+.g7 .c{font-size:17px;border-radius:50%}.c.a{background:#5a2c4e}.c.b{background:#2a4f45}
+.big{width:100%;padding:44px 10px;font-size:22px;margin:6px 0}.wide{width:100%;margin:6px 0}
+#msgs small{font-size:11px}
+.g9{grid-template-columns:repeat(9,1fr);gap:3px}.c.sm{font-size:14px;border-radius:6px}
+.dg{display:grid;grid-template-columns:16px 1fr 16px 1fr 16px 1fr 16px;grid-template-rows:16px 60px 16px 60px 16px 60px 16px;max-width:300px;margin:0 auto}
+.dt{background:var(--text);border-radius:50%}.ln{border:0;background:var(--line);padding:0;cursor:pointer;border-radius:5px}.ln.on{background:var(--rose)}
+.bx{display:flex;align-items:center;justify-content:center;font-size:26px}
 </style>
 </head>
 <body>
@@ -95,6 +113,7 @@ input[type=text]{width:100%;padding:13px 14px;border-radius:12px;border:1px soli
       <button class="btn bad" id="endBtn">End</button>
     </div>
   </div>
+  <div id="gp" class="hidden"></div>
   <div id="msgs"></div>
   <div id="bar">
     <input type="text" id="msgIn" placeholder="Message likho..." autocomplete="off">
@@ -104,6 +123,7 @@ input[type=text]{width:100%;padding:13px 14px;border-radius:12px;border:1px soli
     <div id="callBtns" style="width:100%">
       <button class="btn ghost" style="flex:1" id="voiceBtn">Voice call</button>
       <button class="btn ghost" style="flex:1" id="videoBtn">Video call</button>
+      <button class="btn" style="flex:1" id="gameBtn">🎮 Games</button>
     </div>
   </div>
 </div>
@@ -118,13 +138,15 @@ const ICE = { config: { iceServers: [
   { urls: "turn:openrelay.metered.ca:443?transport=tcp", username: "openrelayproject", credential: "openrelayproject" }
 ]}};
 
-let peer, conn, call, localStream, pendingCall, myName = "Me", otherName = "Wo";
+let peer, conn, call, localStream, pendingCall, myName = "Me", otherName = "Wo", isHost = false, lastRx = 0, unread = 0, gpOpen = false, cur = null;
 const roomParam = new URLSearchParams(location.search).get("room");
 
 function show(id){ ["start","share","join"].forEach(s => $(s).classList.toggle("hidden", s !== id)); $("room").classList.toggle("hidden", id !== "room"); }
 function setStatus(t, on){ $("status").textContent = t; $("dot").classList.toggle("on", !!on); }
-function sysMsg(t){ const d = document.createElement("div"); d.className = "sys"; d.textContent = t; $("msgs").appendChild(d); $("msgs").scrollTop = 1e9; }
-function addMsg(text, who, name){
+function sysMsg(t){ prune(); const d = document.createElement("div"); d.className = "sys"; d.textContent = t; $("msgs").appendChild(d); $("msgs").scrollTop = 1e9; }
+function prune(){ const m=$("msgs"); while(m.children.length>200) m.firstChild.remove(); }
+function addMsg(text, who, name){ prune();
+  if (who==="them"){ if(document.hidden){ unread++; document.title="("+unread+") Our Room"; } navigator.vibrate&&navigator.vibrate(30); }
   const d = document.createElement("div");
   d.className = "m " + who;
   if (who === "them") { const s = document.createElement("small"); s.textContent = name; d.appendChild(s); }
@@ -134,9 +156,13 @@ function addMsg(text, who, name){
 
 /* ---------- start ---------- */
 if (roomParam) show("join"); else show("start");
+try{ $("name").value=$("gname").value=localStorage.nm||""; }catch(e){}
+const saveName=n=>{ try{localStorage.nm=n}catch(e){} };
+async function keepAwake(){ try{ await navigator.wakeLock.request("screen"); }catch(e){} }
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden){ unread=0; document.title="Our Room"; if(conn&&conn.open) keepAwake(); if(peer&&peer.disconnected){ try{peer.reconnect()}catch(e){} } } });
 
 $("createBtn").onclick = () => {
-  myName = $("name").value.trim() || "Me";
+  myName = $("name").value.trim() || "Me"; saveName(myName); isHost = true;
   const id = "kl" + Math.random().toString(36).slice(2, 8);
   peer = new Peer(id, ICE);
   wirePeer();
@@ -146,7 +172,7 @@ $("createBtn").onclick = () => {
     show("share");
     setStatus("wait kar raha hai...", false);
   });
-  peer.on("connection", c => { if (conn) { c.close(); return; } setConn(c); show("room"); });
+  peer.on("connection", c => { if (conn && conn.open) { c.close(); return; } setConn(c); show("room"); });
 };
 
 $("shareBtn").onclick = () => {
@@ -159,17 +185,20 @@ $("copyBtn").onclick = async () => {
 };
 
 $("joinBtn").onclick = () => {
-  myName = $("gname").value.trim() || "Me";
+  myName = $("gname").value.trim() || "Me"; saveName(myName);
   setStatus("connect ho raha hai...", false);
   peer = new Peer(undefined, ICE);
   wirePeer();
-  peer.on("open", () => {
-    const c = peer.connect(roomParam, { reliable: true });
-    setConn(c);
-    show("room");
-    setTimeout(() => { if (!c.open) sysMsg("Connect nahi hua. Dusra banda page khula rakhe, ya network badal ke try karo."); }, 12000);
-  });
+  peer.on("open", () => { show("room"); rejoin(0); });
 };
+
+function rejoin(n){
+  if (conn && conn.open) return;
+  if (n > 8) { sysMsg("Connect nahi hua. Dusra banda page khula rakhe, ya network badal ke try karo."); return; }
+  const c = peer.connect(roomParam, { reliable: true });
+  setConn(c);
+  setTimeout(() => { if (!c.open) { c.manual = true; try{c.close()}catch(e){} rejoin(n + 1); } }, 6000);
+}
 
 function wirePeer(){
   peer.on("call", c => {
@@ -190,17 +219,31 @@ function wirePeer(){
 function setConn(c){
   conn = c;
   c.on("open", () => {
-    setStatus("connected", true);
-    sysMsg("Connected. Ab baat karo.");
+    setStatus("connected", true); lastRx = Date.now(); keepAwake();
+    sysMsg("Connected. Ab baat karo ya game khelo 🎮");
     c.send({ t: "hello", name: myName });
   });
   c.on("data", d => {
-    if (d.t === "hello") { otherName = d.name || "Wo"; }
-    else if (d.t === "chat") addMsg(d.text, "them", otherName);
+    if (!d || typeof d !== "object") return;
+    lastRx = Date.now();
+    if (d.t === "hello") otherName = String(d.name || "Wo").slice(0, 20);
+    else if (d.t === "chat") addMsg(String(d.text).slice(0, 1000), "them", otherName);
     else if (d.t === "end") endCall(false);
+    else if (d.t === "p") c.send({ t: "q", ts: d.ts });
+    else if (d.t === "q") setStatus("connected · " + (Date.now() - d.ts) + "ms", true);
+    else if (d.t === "g") onGame(d);
   });
-  c.on("close", () => { setStatus("disconnect ho gaya", false); sysMsg(otherName + " chali gayi."); endCall(false); });
+  c.on("close", () => {
+    if (c.manual) return;
+    setStatus("disconnect ho gaya", false); sysMsg(otherName + " chali gayi."); endCall(false);
+    if (!isHost && peer && !peer.destroyed) setTimeout(() => rejoin(0), 2000);
+  });
 }
+setInterval(() => {
+  if (!conn || !conn.open) return;
+  conn.send({ t: "p", ts: Date.now() });
+  if (Date.now() - lastRx > 25000) setStatus("network weak...", false);
+}, 8000);
 function sendChat(){
   const v = $("msgIn").value.trim();
   if (!v || !conn || !conn.open) return;
@@ -209,7 +252,7 @@ function sendChat(){
   $("msgIn").value = "";
 }
 $("sendBtn").onclick = sendChat;
-$("msgIn").addEventListener("keydown", e => { if (e.key === "Enter") sendChat(); });
+$("msgIn").addEventListener("keydown", e => { if (e.key === "Enter" && !e.isComposing) sendChat(); });
 
 /* ---------- calls ---------- */
 async function getMedia(video){
@@ -276,6 +319,189 @@ $("camBtn").onclick = () => {
   t.enabled = !t.enabled;
   $("camBtn").textContent = t.enabled ? "Camera off" : "Camera on";
 };
+
+/* ---------- games ---------- */
+const ME = () => isHost ? 0 : 1;
+const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+const NM = i => i === ME() ? "Tu" : esc(otherName);
+const TURN = i => i === ME() ? "Teri baari" : esc(otherName) + " ki baari";
+const SC = s => "Tu " + s[ME()] + " – " + s[1 - ME()] + " " + esc(otherName);
+const rng = seed => { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
+const shuf = (a, r) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const B = (m, t, c = "c") => `<button class="${c}" data-m='${JSON.stringify(m)}'>${t}</button>`;
+const IN = (id, ph, btn, k, im = "numeric") => `<div class="gh"><input type="text" id="${id}" inputmode="${im}" placeholder="${ph}" autocomplete="off"><button class="btn" data-in="${id}" data-m='{"k":"${k}"}'>${btn}</button></div>`;
+const LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+const RPS = ["✊","✋","✌️"], MEM = ["🍎","🐱","🌸","⭐","🎈","🍕","🐶","🌙"];
+const TR = ["Meri sabse pasandida aadat kaunsi hai?","Apni sabse embarrassing yaad bata.","Mere baare mein pehla impression kya tha?","Koi baat jo tune kabhi kisi ko nahi batayi?","Tera sabse bada darr kya hai?","Last time kab rona aaya aur kyun?","Zindagi ka sabse achha din kaun sa tha?","Tujhe mujhme sabse zyada kya pasand hai?","Ek chhota jhooth jo tune recently bola?","Agar kal duniya khatam ho, aaj kya karega?"];
+const DR = ["10 second funny face bana ke dikha.","Ek gaana gaa ke sunao.","Apna sabse ajeeb dance move dikha.","Mujhe 3 compliments de, abhi.","Ek shayari bana ke sunao.","Alphabet ulta bol (Z se A).","Ek tongue twister 3 baar bol.","Kisi animal ki acting kar, main guess karunga.","Apne phone ki last photo dikha.","Meri best mimicry kar ke dikha."];
+const WQ = [["Pahaad 🏔️","Beach 🏖️"],["Chai ☕","Coffee 🧋"],["Raat bhar baatein","Raat bhar movie"],["Past mein jaana","Future dekhna"],["Bina phone ek hafta","Bina music ek hafta"],["Hamesha mitha","Hamesha teekha"],["Road trip 🚗","Flight ✈️"],["Bahut paisa, kam time","Kam paisa, bahut time"]];
+const fmt = x => x >= 9999 ? "false start 🙈" : x + " ms";
+
+const G = {
+  ttt: { n: "Tic Tac Toe", e: "❌",
+    init: r => ({ b: Array(9).fill(""), t: r() < .5 ? 0 : 1, w: null }),
+    mv(s, m, w) { if (s.w !== null || s.t !== w || s.b[m] !== "") return; s.b[m] = w ? "⭕" : "❌";
+      if (LINES.some(l => l.every(i => s.b[i] === s.b[m]))) s.w = w; else if (s.b.every(Boolean)) s.w = -1; else s.t = 1 - w; },
+    view: s => ({ st: s.w === null ? TURN(s.t) : s.w < 0 ? "Draw 🤝" : "🏆 " + NM(s.w) + " jeeta!", h: `<div class="g g3">${s.b.map((x, i) => B(i, x || "&nbsp;")).join("")}</div>` }) },
+  c4: { n: "Connect 4", e: "🔴",
+    init: r => ({ b: Array(42).fill(0), t: r() < .5 ? 0 : 1, w: null }),
+    mv(s, c, w) { if (s.w !== null || s.t !== w || !(c >= 0 && c < 7)) return; let r = 5; while (r >= 0 && s.b[r * 7 + c]) r--; if (r < 0) return; s.b[r * 7 + c] = w + 1;
+      const win = [[1,0],[0,1],[1,1],[1,-1]].some(([dx, dy]) => { let n = 1; for (const g of [1, -1]) { let x = c + dx * g, y = r + dy * g; while (x >= 0 && x < 7 && y >= 0 && y < 6 && s.b[y * 7 + x] === w + 1) { n++; x += dx * g; y += dy * g; } } return n >= 4; });
+      s.w = win ? w : s.b.every(Boolean) ? -1 : null; if (s.w === null) s.t = 1 - w; },
+    view: s => ({ st: s.w === null ? TURN(s.t) + " (🔴 = pehla)" : s.w < 0 ? "Draw 🤝" : "🏆 " + NM(s.w) + " jeeta!", h: `<div class="g g7">${s.b.map((v, i) => B(i % 7, ["⚪","🔴","🟡"][v])).join("")}</div>` }) },
+  rps: { n: "Rock Paper Scissors", e: "✌️",
+    init: () => ({ c: [null, null], sc: [0, 0] }),
+    mv(s, m, w) { const both = s.c[0] !== null && s.c[1] !== null;
+      if (m === "n") { if (both) s.c = [null, null]; return; }
+      if (both || s.c[w] !== null || ![0, 1, 2].includes(m)) return; s.c[w] = m;
+      if (s.c[0] !== null && s.c[1] !== null) { const d = (s.c[0] - s.c[1] + 3) % 3; if (d) s.sc[d === 1 ? 0 : 1]++; } },
+    view: s => { const both = s.c[0] !== null && s.c[1] !== null, d = both ? (s.c[0] - s.c[1] + 3) % 3 : 0, m = s.c[ME()], o = s.c[1 - ME()];
+      return { st: both ? (d ? "🏆 " + NM(d === 1 ? 0 : 1) + " jeeta!" : "Draw 🤝") : m !== null ? esc(otherName) + " soch raha hai…" : "Chun le!",
+        h: `<p>${SC(s.sc)}</p>` + (both ? `<p style="font-size:44px">${RPS[m]} vs ${RPS[o]}</p>` + B("n", "Next round ▶", "btn wide") : `<div class="g g3">${RPS.map((e, i) => B(i, e)).join("")}</div>` + (o !== null ? "<p>✅ " + esc(otherName) + " ne chun liya</p>" : "")) }; } },
+  mem: { n: "Memory Match", e: "🧠",
+    init: r => ({ c: shuf([...MEM, ...MEM], r), o: [], d: Array(16).fill(-1), t: r() < .5 ? 0 : 1, sc: [0, 0] }),
+    mv(s, i, w) { if (s.t !== w || !(i >= 0 && i < 16) || s.d[i] >= 0 || s.d.every(x => x >= 0)) return; if (s.o.length === 2) s.o = []; if (s.o.includes(i)) return; s.o.push(i);
+      if (s.o.length === 2) { const [a, b] = s.o; if (s.c[a] === s.c[b]) { s.d[a] = s.d[b] = w; s.sc[w]++; s.o = []; } else s.t = 1 - w; } },
+    view: s => { const done = s.d.every(x => x >= 0);
+      return { st: SC(s.sc) + "<br>" + (done ? (s.sc[0] === s.sc[1] ? "Draw 🤝" : "🏆 " + NM(s.sc[0] > s.sc[1] ? 0 : 1) + " jeeta!") : TURN(s.t)),
+        h: `<div class="g g4">${s.c.map((x, i) => B(i, s.d[i] >= 0 || s.o.includes(i) ? x : "❔", "c" + (s.d[i] >= 0 ? (s.d[i] === ME() ? " a" : " b") : ""))).join("")}</div>` }; } },
+  tap: { n: "Tap Race", e: "⚡",
+    init: r => ({ ph: "w", t: [null, null], dl: 1500 + r() * 3500 }),
+    on(s) { setTimeout(() => { if (cur && cur.s === s && s.ph === "w") { s.ph = "g"; s.t0 = performance.now(); render(); } }, s.dl); },
+    pre(s) { if (s.t[ME()] !== null || s.ph === "d") return; return s.ph === "g" ? Math.round(performance.now() - s.t0) : 9999; },
+    mv(s, m, w) { if (typeof m !== "number" || s.t[w] !== null) return; s.t[w] = m; if (s.t[0] !== null && s.t[1] !== null) s.ph = "d"; },
+    view: s => { if (s.ph === "d") { const [a, b] = s.t;
+        return { st: a === b ? "Draw 🤝" : "🏆 " + NM(a < b ? 0 : 1) + " jeeta!", h: `<p style="font-size:18px;line-height:1.8">${NM(0)}: ${fmt(a)}<br>${NM(1)}: ${fmt(b)}</p>` }; }
+      const done = s.t[ME()] !== null;
+      return { st: done ? "Wait kar, " + esc(otherName) + " ka tap aane do…" : s.ph === "g" ? "ABHI TAP KAR!" : "Green hone ka wait kar. Pehle tap kiya to haar!",
+        h: done ? "" : B("x", s.ph === "g" ? "TAP! 🟢" : "Ruk… 🔴", "btn big" + (s.ph === "g" ? "" : " bad")) }; } },
+  math: { n: "Math Race", e: "🧮",
+    init: r => ({ q: Array.from({ length: 5 }, () => { const a = 2 + Math.floor(r() * 11), b = 2 + Math.floor(r() * 11); return r() < .5 ? { t: a + " + " + b, a: a + b } : { t: a + " × " + b, a: a * b }; }), i: 0, ms: [null, null] }),
+    on(s) { s.t0 = performance.now(); },
+    pre(s, m) { if (m.k !== "a" || s.ms[ME()] !== null) return; if (parseInt(m.v) === s.q[s.i].a) s.i++; if (s.i >= 5) return Math.round(performance.now() - s.t0); render(true); },
+    mv(s, m, w) { if (typeof m === "number" && s.ms[w] === null) s.ms[w] = m; },
+    view: s => { const [a, b] = s.ms, mine = s.ms[ME()];
+      if (a !== null && b !== null) return { st: "🏆 " + NM(a < b ? 0 : 1) + " jeeta!", h: `<p style="font-size:18px;line-height:1.8">${NM(0)}: ${(a / 1000).toFixed(1)}s<br>${NM(1)}: ${(b / 1000).toFixed(1)}s</p>` };
+      return { st: mine !== null ? "Tu khatam! " + esc(otherName) + " ka wait…" : "5 sawal, sabse tez jeeta! (" + (s.i + 1) + "/5)",
+        h: mine !== null ? "" : `<div style="font-size:36px;margin:14px">${s.q[s.i].t} = ?</div>` + IN("mi", "Jawab", "OK", "a") }; } },
+  num: { n: "Number Guess", e: "🔢",
+    init: r => ({ sec: null, sr: r() < .5 ? 0 : 1, g: [] }),
+    mv(s, m, w) { const n = parseInt(m.v); if (!(n >= 1 && n <= 100)) return; const won = s.g.length && s.g[s.g.length - 1] === s.sec;
+      if (m.k === "s" && w === s.sr && s.sec === null) s.sec = n; else if (m.k === "g" && w !== s.sr && s.sec !== null && !won) s.g.push(n); },
+    view: s => { const im = ME() === s.sr, o = esc(otherName), won = s.g.length && s.g[s.g.length - 1] === s.sec;
+      return { st: s.sec === null ? (im ? "1–100 ke beech ek number soch ke daal" : o + " number soch raha hai…") : won ? "🎯 " + s.g.length + " guesses mein mil gaya!" : im ? o + " guess kar raha hai…" : "Number guess kar (1–100)",
+        h: (s.sec === null && im ? IN("ns", "Secret number", "Set", "s") : "") + (s.sec !== null && !im && !won ? IN("ng", "Tera guess", "Guess", "g") : "") + (im && s.sec !== null ? `<p>Tera number: <b>${s.sec}</b></p>` : "")
+          + s.g.map(n => `<div>${n} ${n < s.sec ? "⬆️ bada" : n > s.sec ? "⬇️ chota" : "🎯"}</div>`).join("") }; } },
+  td: { n: "Truth or Dare", e: "😈",
+    init: () => ({ k: null, i: 0 }),
+    pre: (s, m) => ({ k: m.k, i: Math.floor(Math.random() * 10) }),
+    mv(s, m) { if ((m.k === "t" || m.k === "d") && m.i >= 0 && m.i < 10) { s.k = m.k; s.i = m.i; } },
+    view: s => ({ st: s.k ? (s.k === "t" ? "😇 Truth" : "😈 Dare") : "Kaun sa lena hai?",
+      h: (s.k ? `<p style="font-size:20px;line-height:1.4;margin:14px 0">${(s.k === "t" ? TR : DR)[s.i]}</p>` : "") + `<div class="gh">${B({ k: "t" }, "Truth 😇", "btn")}${B({ k: "d" }, "Dare 😈", "btn")}</div>` }) },
+  wyr: { n: "Would You Rather", e: "🤔",
+    init: r => ({ i: Math.floor(r() * WQ.length), a: [null, null] }),
+    pre: (s, m) => m.k === "n" ? { k: "n", i: Math.floor(Math.random() * WQ.length) } : m,
+    mv(s, m, w) { if (m.k === "p" && (m.v === 0 || m.v === 1) && s.a[w] === null) s.a[w] = m.v; else if (m.k === "n" && m.i >= 0 && m.i < WQ.length) { s.i = m.i; s.a = [null, null]; } },
+    view: s => { const d = s.a[0] !== null && s.a[1] !== null, mine = s.a[ME()];
+      return { st: d ? (s.a[0] === s.a[1] ? "Same soch! 💞" : "Alag soch 😄") : mine !== null ? esc(otherName) + " soch raha hai…" : "Tu kya chunega?",
+        h: WQ[s.i].map((t, i) => B({ k: "p", v: i }, t + (d ? "<br><small>" + (s.a[ME()] === i ? "Tu " : "") + (s.a[1 - ME()] === i ? esc(otherName) : "") + "</small>" : ""), "btn ghost wide")).join("") + (d ? B({ k: "n" }, "Next ▶", "btn wide") : "") }; } },
+  hang: { n: "Hangman", e: "🪢",
+    init: r => ({ w: null, sr: r() < .5 ? 0 : 1, g: [] }),
+    mv(s, m, w) {
+      if (m.k === "s" && w === s.sr && s.w === null) { const x = String(m.v).toUpperCase().replace(/[^A-Z]/g, ""); if (x.length >= 3 && x.length <= 14) s.w = x; }
+      else if (m.k === "g" && s.w && w !== s.sr && /^[A-Z]$/.test(m.v) && !s.g.includes(m.v)) { const bad = s.g.filter(l => !s.w.includes(l)).length, won = [...s.w].every(l => s.g.includes(l)); if (bad < 6 && !won) s.g.push(m.v); } },
+    view: s => { const im = ME() === s.sr, o = esc(otherName);
+      if (!s.w) return { st: im ? "Ek word daal (sirf A–Z letters)" : o + " word soch raha hai…", h: im ? IN("hw", "Secret word", "Set", "s", "text") : "" };
+      const bad = s.g.filter(l => !s.w.includes(l)).length, won = [...s.w].every(l => s.g.includes(l)), over = bad >= 6, end = won || over;
+      return { st: won ? "🎉 Word mil gaya!" : over ? "💀 Haar gaye! Word tha: " + s.w : "❤️".repeat(6 - bad) + "🖤".repeat(bad) + (im ? "<br>" + o + " guess kar raha hai" : ""),
+        h: `<p style="font-size:28px;letter-spacing:2px;margin:10px">${[...s.w].map(l => s.g.includes(l) || over ? l : "_").join(" ")}</p>`
+          + (!im && !end ? `<div class="g g9">${[..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].map(l => B({ k: "g", v: l }, l, "c sm" + (s.g.includes(l) ? " b" : ""))).join("")}</div>` : "") + (im ? `<p>Tera word: <b>${s.w}</b></p>` : "") }; } },
+  dots: { n: "Dots & Boxes", e: "🔲",
+    init: r => ({ l: Array(24).fill(0), o: Array(9).fill(-1), t: r() < .5 ? 0 : 1, sc: [0, 0] }),
+    mv(s, m, w) { if (s.t !== w || !(m >= 0 && m < 24) || s.l[m] || s.sc[0] + s.sc[1] >= 9) return; s.l[m] = 1; let got = 0;
+      for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) { const k = r * 3 + c; if (s.o[k] < 0 && s.l[k] && s.l[k + 3] && s.l[12 + r * 4 + c] && s.l[12 + r * 4 + c + 1]) { s.o[k] = w; s.sc[w]++; got++; } }
+      if (!got) s.t = 1 - w; },
+    view: s => { const done = s.sc[0] + s.sc[1] >= 9; let h = "";
+      for (let r = 0; r < 7; r++) for (let c = 0; c < 7; c++) {
+        if (r % 2 === 0 && c % 2 === 0) h += '<i class="dt"></i>';
+        else if (r % 2 === 0) { const i = (r / 2) * 3 + (c - 1) / 2; h += B(i, "", s.l[i] ? "ln on" : "ln"); }
+        else if (c % 2 === 0) { const i = 12 + ((r - 1) / 2) * 4 + c / 2; h += B(i, "", s.l[i] ? "ln on" : "ln"); }
+        else { const o = s.o[((r - 1) / 2) * 3 + (c - 1) / 2]; h += `<span class="bx">${o < 0 ? "" : o === ME() ? "💗" : "💙"}</span>`; } }
+      return { st: SC(s.sc) + "<br>" + (done ? (s.sc[0] === s.sc[1] ? "Draw 🤝" : "🏆 " + NM(s.sc[0] > s.sc[1] ? 0 : 1) + " jeeta!") : TURN(s.t) + " · box poora kare to dobara"), h: `<div class="dg">${h}</div>` }; } },
+  nim: { n: "Last Stick", e: "🥢",
+    init: r => ({ n: 15, t: r() < .5 ? 0 : 1, w: null }),
+    mv(s, m, w) { if (s.w !== null || s.t !== w || ![1, 2, 3].includes(m) || m > s.n) return; s.n -= m; if (s.n === 0) s.w = 1 - w; else s.t = 1 - w; },
+    view: s => ({ st: s.w === null ? TURN(s.t) + "<br>1–3 sticks utha. Aakhri uthane wala haarega!" : "🏆 " + NM(s.w) + " jeeta!",
+      h: `<p style="font-size:26px;letter-spacing:2px;word-break:break-all">${"🥢".repeat(s.n) || "—"}</p>` + (s.w === null ? `<div class="gh">${[1, 2, 3].map(k => s.n >= k ? B(k, "Utha " + k, "btn") : "").join("")}</div>` : "") }) },
+  dice: { n: "Dice Duel", e: "🎲",
+    init: () => ({ r: [null, null], sc: [0, 0] }),
+    pre: (s, m) => m === "n" ? m : (s.r[ME()] === null ? 1 + Math.floor(Math.random() * 6) : undefined),
+    mv(s, m, w) { const both = s.r[0] !== null && s.r[1] !== null; if (m === "n") { if (both) s.r = [null, null]; return; }
+      if (both || s.r[w] !== null || !(m >= 1 && m <= 6)) return; s.r[w] = m; if (s.r[0] !== null && s.r[1] !== null && s.r[0] !== s.r[1]) s.sc[s.r[0] > s.r[1] ? 0 : 1]++; },
+    view: s => { const D = ["⚀","⚁","⚂","⚃","⚄","⚅"], both = s.r[0] !== null && s.r[1] !== null, m = s.r[ME()], o = s.r[1 - ME()];
+      return { st: SC(s.sc) + "<br>" + (both ? (m === o ? "Draw 🤝" : "🏆 " + NM(m > o ? ME() : 1 - ME()) + " jeeta!") : m !== null ? esc(otherName) + " ka roll…" : "Dice phenk!"),
+        h: both ? `<p style="font-size:64px">${D[m - 1]} ${D[o - 1]}</p>` + B("n", "Next round ▶", "btn wide") : m !== null ? `<p style="font-size:64px">${D[m - 1]}</p>` : B("r", "🎲 Roll", "btn big") }; } },
+  scr: { n: "Word Scramble", e: "🔤",
+    init: r => ({ q: shuf(["LOVE","HEART","SMILE","DREAM","NIGHT","MOON","STARS","PIZZA","MUSIC","HAPPY","FRIEND","SWEET","BEACH","LAUGH","MAGIC"], r).slice(0, 5).map(w => { let x = w; for (let k = 0; k < 9 && x === w; k++) x = shuf([...w], r).join(""); return { w, x }; }), i: 0, ms: [null, null] }),
+    on(s) { s.t0 = performance.now(); },
+    pre(s, m) { if (m.k !== "a" || s.ms[ME()] !== null) return; if (String(m.v).trim().toUpperCase() === s.q[s.i].w) s.i++; if (s.i >= 5) return Math.round(performance.now() - s.t0); render(true); },
+    mv(s, m, w) { if (typeof m === "number" && s.ms[w] === null) s.ms[w] = m; },
+    view: s => { const [a, b] = s.ms, mine = s.ms[ME()];
+      if (a !== null && b !== null) return { st: "🏆 " + NM(a < b ? 0 : 1) + " jeeta!", h: `<p style="font-size:18px;line-height:1.8">${NM(0)}: ${(a / 1000).toFixed(1)}s<br>${NM(1)}: ${(b / 1000).toFixed(1)}s</p>` };
+      return { st: mine !== null ? "Tu khatam! " + esc(otherName) + " ka wait…" : "Letters sahi karke word bata! (" + (s.i + 1) + "/5)",
+        h: mine !== null ? "" : `<div style="font-size:36px;letter-spacing:6px;margin:14px">${s.q[s.i].x}</div>` + IN("wi", "Sahi word", "OK", "a", "text") }; } },
+  tapb: { n: "Tap Battle", e: "👆",
+    init: () => ({ c: [null, null], n: 0, t0: 0 }),
+    pre(s, m) { if (typeof m === "number") return clearInterval(s.iv), m; if (m !== "t" || s.c[ME()] !== null) return;
+      const now = performance.now();
+      if (!s.t0) { s.t0 = now; s.iv = setInterval(() => { const e = $("tt"); if (e) e.textContent = Math.max(0, (10000 - (performance.now() - s.t0)) / 1000).toFixed(1) + "s"; }, 100);
+        setTimeout(() => { if (cur && cur.s === s && s.c[ME()] === null) play(s.n); }, 10000); }
+      if (now - s.t0 < 10000) { s.n++; const e = $("tc"); if (e) e.textContent = s.n; } },
+    mv(s, m, w) { if (typeof m === "number" && s.c[w] === null) s.c[w] = Math.min(m, 200); },
+    view: s => { const [a, b] = s.c, mine = s.c[ME()];
+      if (a !== null && b !== null) return { st: a === b ? "Draw 🤝" : "🏆 " + NM(a > b ? 0 : 1) + " jeeta!", h: `<p style="font-size:18px;line-height:1.8">${NM(0)}: ${a} taps<br>${NM(1)}: ${b} taps</p>` };
+      return { st: mine !== null ? "Tera score: " + mine + ". " + esc(otherName) + " ka wait…" : "Pehle tap se 10 second shuru. Jitna tez ho sake tap kar!",
+        h: mine !== null ? "" : `<div style="font-size:40px"><span id="tc">${s.n}</span> <small id="tt" style="font-size:16px">10.0s</small></div>` + B("t", "TAP! 👆", "btn big") }; } }
+};
+
+function render(focus) {
+  const gp = $("gp"), keep = {};
+  gp.querySelectorAll("input").forEach(i => keep[i.id] = [i.value, document.activeElement === i]);
+  if (!cur) { gp.innerHTML = '<div class="gs">Kya khelna hai? Chat saath mein chalti rahegi 💬</div><div class="menu">' + Object.entries(G).map(([k, g]) => `<button class="btn ghost" data-g="${k}">${g.e}<br>${g.n}</button>`).join("") + "</div>"; return; }
+  const v = cur.g.view(cur.s);
+  gp.innerHTML = `<div class="gh"><button class="btn ghost" id="gmenu">⬅ Menu</button><button class="btn ghost" id="grst">🔁 Phir se</button></div><div class="gs">${v.st}</div>${v.h}`;
+  gp.querySelectorAll("input").forEach(i => { const k = keep[i.id]; if (k) i.value = k[0]; if ((k && k[1]) || focus) i.focus(); });
+}
+function openGP(v) {
+  gpOpen = v; $("gp").classList.toggle("hidden", !v); $("room").classList.toggle("gaming", v);
+  $("gameBtn").textContent = v ? "💬 Chat" : "🎮 Games"; if (v) render(); $("msgs").scrollTop = 1e9;
+}
+function startGame(id, seed, remote) {
+  const g = G[id]; if (!g) return; if (seed === undefined) seed = Math.floor(Math.random() * 2147483647);
+  cur = { id, g, s: g.init(rng(seed)) }; if (g.on) g.on(cur.s);
+  if (!remote && conn && conn.open) conn.send({ t: "g", k: "s", id, seed });
+  render(!remote);
+}
+function play(m) {
+  if (!cur) return; if (cur.g.pre) { m = cur.g.pre(cur.s, m); if (m === undefined) return; }
+  cur.g.mv(cur.s, m, ME()); if (conn && conn.open) conn.send({ t: "g", k: "m", id: cur.id, m }); render(true);
+}
+function onGame(d) {
+  if (d.k === "s" && G[d.id]) { startGame(d.id, d.seed, true); openGP(true); sysMsg(otherName + " ne " + G[d.id].n + " shuru kiya 🎮"); navigator.vibrate && navigator.vibrate(60); }
+  else if (d.k === "q") { cur = null; if (gpOpen) render(); }
+  else if (d.k === "m" && cur && cur.id === d.id) { try { cur.g.mv(cur.s, d.m, 1 - ME()); } catch (e) {} render(false); if (!gpOpen) $("gameBtn").textContent = "🎮 Games •"; }
+}
+$("gameBtn").onclick = () => openGP(!gpOpen);
+$("gp").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.g) return startGame(b.dataset.g);
+  if (b.id === "gmenu") { cur = null; if (conn && conn.open) conn.send({ t: "g", k: "q" }); return render(); }
+  if (b.id === "grst") return cur && startGame(cur.id);
+  if (b.dataset.m === undefined) return;
+  const m = JSON.parse(b.dataset.m); if (b.dataset.in) { const i = $(b.dataset.in); m.v = i.value; i.value = ""; }
+  play(m);
+});
+$("gp").addEventListener("keydown", e => { if (e.key === "Enter" && e.target.tagName === "INPUT") { const b = $("gp").querySelector(`button[data-in="${e.target.id}"]`); if (b) b.click(); } });
 </script>
 </body>
 </html>
