@@ -97,6 +97,9 @@ header button{background:none;border:0;font-size:18px;padding:2px 4px;cursor:poi
   <p>Chat, voice call aur video call. Login nahi, app nahi.</p>
   <input type="text" id="name" placeholder="Tera naam" maxlength="20">
   <button class="btn" id="createBtn">Room banao</button>
+  <input type="text" id="rcode" placeholder="Permanent room code (jaise: hamara-room-27)" maxlength="30" autocomplete="off">
+  <input type="text" id="rpin" inputmode="numeric" maxlength="8" placeholder="PIN (jaise 9211)" autocomplete="off">
+  <button class="btn ghost" id="permBtn">📌 Permanent room</button>
 </div>
 
 <!-- host waiting screen -->
@@ -113,6 +116,7 @@ header button{background:none;border:0;font-size:18px;padding:2px 4px;cursor:poi
   <h2>Room mein aao.</h2>
   <p>Naam likho aur join dabao.</p>
   <input type="text" id="gname" placeholder="Tera naam" maxlength="20">
+  <input type="text" id="gpin" inputmode="numeric" maxlength="8" placeholder="Room PIN (agar hai)" autocomplete="off">
   <button class="btn" id="joinBtn">Join karo</button>
 </div>
 
@@ -161,7 +165,7 @@ const ICE = { config: { iceServers: [
   { urls: "turn:openrelay.metered.ca:443?transport=tcp", username: "openrelayproject", credential: "openrelayproject" }
 ]}};
 
-let peer, conn, call, localStream, pendingCall, myName = "Me", otherName = "Wo", isHost = false, lastRx = 0, unread = 0, gpOpen = false, cur = null;
+let myPin="",badCnt=0,lockUntil=0,permId=null,permTry=0,everConn=false,target=null,peer, conn, call, localStream, pendingCall, myName = "Me", otherName = "Wo", isHost = false, lastRx = 0, unread = 0, gpOpen = false, cur = null;
 const roomParam = new URLSearchParams(location.search).get("room");
 
 function show(id){ ["start","share","join"].forEach(s => $(s).classList.toggle("hidden", s !== id)); $("room").classList.toggle("hidden", id !== "room"); }
@@ -181,6 +185,7 @@ function addMsg(text, who, name){ prune();
 if (roomParam) show("join"); else show("start");
 try{ $("name").value=$("gname").value=localStorage.nm||""; }catch(e){}
 const saveName=n=>{ try{localStorage.nm=n}catch(e){} };
+try{ $("rcode").value=localStorage.rc||""; $("rpin").value=$("gpin").value=localStorage.rp||""; }catch(e){}
 async function keepAwake(){ try{ await navigator.wakeLock.request("screen"); }catch(e){} }
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden){ unread=0; document.title="Our Room"; if(conn&&conn.open) keepAwake(); if(peer&&peer.disconnected){ try{peer.reconnect()}catch(e){} } } });
 
@@ -210,15 +215,15 @@ $("copyBtn").onclick = async () => {
 $("joinBtn").onclick = () => {
   myName = $("gname").value.trim() || "Me"; saveName(myName);
   setStatus("connect ho raha hai...", false);
-  peer = new Peer(undefined, ICE);
+  target=roomParam; myPin=$("gpin").value.replace(/\D/g,""); try{localStorage.rp=myPin}catch(e){} peer = new Peer(undefined, ICE);
   wirePeer();
   peer.on("open", () => { show("room"); rejoin(0); });
 };
 
-function rejoin(n){
+function rejoin(n){ if(isHost||!peer||peer.destroyed)return;
   if (conn && conn.open) return;
   if (n > 8) { sysMsg("Connect nahi hua. Dusra banda page khula rakhe, ya network badal ke try karo."); return; }
-  const c = peer.connect(roomParam, { reliable: true });
+  const c = peer.connect(target||roomParam, { reliable: true });
   setConn(c);
   setTimeout(() => { if (!c.open) { c.manual = true; try{c.close()}catch(e){} rejoin(n + 1); } }, 6000);
 }
@@ -232,24 +237,45 @@ function wirePeer(){
     $("incoming").classList.remove("hidden");
   });
   peer.on("error", e => {
+    if (e.type==="unavailable-id" && permId) { const t=permId; try{peer.destroy()}catch(x){} setTimeout(()=>guestTo(t),700); return; }
+    if (e.type==="peer-unavailable" && target && target.startsWith("kp") && !everConn && !isHost && permTry<6) { const t=target; try{peer.destroy()}catch(x){} setTimeout(()=>hostAs(t),300); return; }
     if (e.type === "peer-unavailable") sysMsg("Room nahi mila. Link sahi hai? Banane wala page khula rakhe.");
     else sysMsg("Error: " + e.type);
   });
   peer.on("disconnected", () => { try { peer.reconnect(); } catch(e){} });
 }
 
+/* ---------- permanent room ---------- */
+function hostAs(id){ permId=id; target=id; isHost=true; permTry++; peer=new Peer(id,ICE); wirePeer();
+  peer.on("open",()=>{ $("link").textContent=location.origin+location.pathname+"?room="+id; show("share"); setStatus("wait kar raha hai...",false); });
+  peer.on("connection",c=>{ if((conn&&conn.open)||Date.now()<lockUntil){c.close();return} c.ok=!myPin; setConn(c); if(c.ok)show("room"); else setTimeout(()=>{ if(!c.ok){c.manual=true;try{c.close()}catch(e){} if(conn===c)conn=null} },6000); }); }
+function guestTo(id){ permId=null; target=id; isHost=false; setStatus("connect ho raha hai...",false); peer=new Peer(undefined,ICE); wirePeer();
+  peer.on("open",()=>{ show("room"); rejoin(0); }); }
+$("permBtn").onclick=()=>{ const code=$("rcode").value.toLowerCase().replace(/[^a-z0-9-]/g,"");
+  if(code.length<4){ $("rcode").value=""; $("rcode").placeholder="Kam se kam 4 letters/numbers"; $("rcode").focus(); return; }
+  const pin=$("rpin").value.replace(/\D/g,""); if(pin.length<4){ $("rpin").value=""; $("rpin").placeholder="PIN 4–8 digits chahiye"; $("rpin").focus(); return; }
+  myName=$("name").value.trim()||"Me"; saveName(myName); try{localStorage.rc=code}catch(e){} myPin=pin; try{localStorage.rp=pin}catch(e){} hostAs("kp"+code); };
+
 /* ---------- chat ---------- */
 function setConn(c){
   conn = c;
   c.on("open", () => {
-    setStatus("connected", true); lastRx = Date.now(); keepAwake();
+    setStatus("connected", true); lastRx = Date.now(); keepAwake(); everConn = true;
     sysMsg("Connected. Ab baat karo ya game khelo 🎮");
-    c.send({ t: "hello", name: myName });
+    c.send({ t: "hello", name: myName, pin: isHost ? undefined : myPin });
   });
   c.on("data", d => {
     if (!d || typeof d !== "object") return;
     lastRx = Date.now();
-    if (d.t === "hello") otherName = String(d.name || "Wo").slice(0, 20);
+    if (isHost && myPin && !c.ok && d.t !== "hello") return;
+    if (d.t === "hello") {
+      if (isHost && myPin && !c.ok) {
+        if (String(d.pin || "") !== myPin) { if (++badCnt >= 5) lockUntil = Date.now() + 3e5; c.send({ t: "bad" }); setTimeout(() => { c.manual = true; try{c.close()}catch(e){} if (conn === c) conn = null; }, 400); return; }
+        c.ok = true; show("room");
+      }
+      otherName = String(d.name || "Wo").slice(0, 20);
+    }
+    else if (d.t === "bad") { c.manual = true; try{peer.destroy()}catch(e){} conn = null; show(roomParam ? "join" : "start"); setStatus("not connected", false); [$("gpin"), $("rpin")].forEach(i => { i.value = ""; i.placeholder = "❌ Galat PIN, phir daalo"; }); }
     else if (d.t === "chat") addMsg(String(d.text).slice(0, 1000), "them", otherName);
     else if (d.t === "end") endCall(false);
     else if (d.t === "p") c.send({ t: "q", ts: d.ts });
