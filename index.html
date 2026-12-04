@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1d1020">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
 <meta name="color-scheme" content="dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💞</text></svg>">
@@ -21,7 +23,7 @@ header h1{font-size:20px;font-weight:600;flex:1}
 .dot{width:10px;height:10px;border-radius:50%;background:var(--muted)}
 .dot.on{background:var(--ok)}
 #status{font-size:13px;color:var(--muted)}
-.screen{flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:24px;max-width:480px;width:100%;margin:0 auto}
+.screen{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;justify-content:safe center;gap:14px;padding:24px;max-width:480px;width:100%;margin:0 auto}
 .screen h2{font-size:28px;line-height:1.2}
 .screen p{color:var(--muted);line-height:1.5}
 input[type=text]{width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--text)}
@@ -96,10 +98,12 @@ header button{background:none;border:0;font-size:18px;padding:2px 4px;cursor:poi
   <h2>Ek private room, sirf tum dono ke liye.</h2>
   <p>Chat, voice call aur video call. Login nahi, app nahi.</p>
   <input type="text" id="name" placeholder="Tera naam" maxlength="20">
-  <button class="btn" id="createBtn">Room banao</button>
+  <button class="btn ghost" id="createBtn">⚡ Quick room (ek baar ka link)</button>
+  <p style="margin-top:8px"><b style="color:var(--text)">📌 Permanent private room</b><br>Same link hamesha, PIN se lock. Dono ek hi code + PIN daalo.</p>
   <input type="text" id="rcode" placeholder="Permanent room code (jaise: hamara-room-27)" maxlength="30" autocomplete="off">
   <input type="text" id="rpin" inputmode="numeric" maxlength="8" placeholder="PIN (jaise 9211)" autocomplete="off">
-  <button class="btn ghost" id="permBtn">📌 Permanent room</button>
+  <button class="btn" id="permBtn">📌 Permanent room kholo</button>
+  <small style="color:var(--muted);text-align:center">v4 · PIN room</small>
 </div>
 
 <!-- host waiting screen -->
@@ -719,6 +723,7 @@ function onX(d){
 function addImg(src,who,name){prune();if(who==="them"){navigator.vibrate&&navigator.vibrate(30);beep()}const d=document.createElement("div");d.className="m "+who;if(who==="them"){const t=document.createElement("small");t.textContent=name;d.appendChild(t)}const i=new Image();i.src=src;i.onload=()=>{$("msgs").scrollTop=1e9};d.appendChild(i);$("msgs").appendChild(d);$("msgs").scrollTop=1e9}
 $("imgBtn").onclick=()=>$("imgIn").click();
 $("imgIn").onchange=e=>{const f=e.target.files[0];e.target.value="";if(!f||!conn||!conn.open)return;const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const k=Math.min(1,640/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*k;c.height=im.height*k;c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);const d=c.toDataURL("image/jpeg",.6);conn.send({t:"img",d});addImg(d,"me")};im.onerror=()=>URL.revokeObjectURL(u);im.src=u};
+if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 </body>
 </html>
