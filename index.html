@@ -105,8 +105,8 @@ body.cin header,body.cin #msgs,body.cin #qe,body.cin #bar{display:none!important
 <header>
   <div class="dot" id="dot"></div>
   <h1>Our Room</h1>
-  <span id="mood" style="font-size:20px"></span><span id="status">not connected</span>
-  <button id="snd" aria-label="sound">🔔</button><button id="thm" aria-label="theme">🌈</button>
+  <span id="mood" style="font-size:20px"></span><span id="pres" style="font-size:13px;color:var(--muted)">👤 1/2</span><span id="status">not connected</span>
+  <button id="lnk" aria-label="link">🔗</button><button id="snd" aria-label="sound">🔔</button><button id="thm" aria-label="theme">🌈</button>
 </header>
 
 <!-- start screen -->
@@ -195,7 +195,7 @@ let myPin="",badCnt=0,lockUntil=0,permId=null,permTry=0,everConn=false,target=nu
 const roomParam = new URLSearchParams(location.search).get("room");
 
 function show(id){ ["start","share","join"].forEach(s => $(s).classList.toggle("hidden", s !== id)); $("room").classList.toggle("hidden", id !== "room"); }
-function setStatus(t, on){ $("status").textContent = t; $("dot").classList.toggle("on", !!on); }
+function setStatus(t, on){ $("status").textContent = t; $("dot").classList.toggle("on", !!on); const p=$("pres"); if(p)p.textContent=(conn&&conn.open)?"👥 2/2":"👤 1/2"; }
 function sysMsg(t){ prune(); const d = document.createElement("div"); d.className = "sys"; d.textContent = t; $("msgs").appendChild(d); $("msgs").scrollTop = 1e9; }
 function prune(){ const m=$("msgs"); while(m.children.length>200) m.firstChild.remove(); }
 function addMsg(text, who, name){ prune();
@@ -234,6 +234,7 @@ $("shareBtn").onclick = () => {
   if (navigator.share) navigator.share({ title: "Our Room", text: "Aa jao, room mein baat karte hain:", url }).catch(()=>{});
   else window.open("https://wa.me/?text=" + encodeURIComponent("Aa jao, room mein baat karte hain: " + url));
 };
+$("lnk").onclick=()=>$("shareBtn").onclick();
 $("copyBtn").onclick = async () => {
   try { await navigator.clipboard.writeText($("link").textContent); $("copyBtn").textContent = "Copy ho gaya"; } catch(e){ $("copyBtn").textContent = "Link ko dabake copy karo"; }
 };
@@ -274,11 +275,11 @@ function wirePeer(){
 
 /* ---------- permanent room ---------- */
 function hostAs(id){ permId=id; target=id; isHost=true; permTry++; peer=new Peer(id,ICE); wirePeer();
-  peer.on("open",()=>{ $("link").textContent=location.origin+location.pathname+"?room="+id; show("share"); setStatus("wait kar raha hai...",false); });
+  peer.on("open",()=>{ $("link").textContent=location.origin+location.pathname+"?room="+id; show("room"); keepAwake(); setStatus("wait kar raha hai...",false); sysMsg("Room khula hai. 🔗 se link bhej sakte ho."); });
   peer.on("connection",c=>{ if((conn&&conn.open)||Date.now()<lockUntil){c.close();return} c.ok=!myPin; setConn(c); if(c.ok)show("room"); else setTimeout(()=>{ if(!c.ok){c.manual=true;try{c.close()}catch(e){} if(conn===c)conn=null} },6000); }); }
 function guestTo(id){ permId=null; target=id; isHost=false; setStatus("connect ho raha hai...",false); peer=new Peer(undefined,ICE); wirePeer();
   peer.on("open",()=>{ show("room"); rejoin(0); }); }
-$("permBtn").onclick=()=>{ const code=$("rcode").value.toLowerCase().replace(/[^a-z0-9-]/g,"");
+$("permBtn").onclick=()=>{ try{ if("Notification" in window&&Notification.permission==="default")Notification.requestPermission(); }catch(e){} const code=$("rcode").value.toLowerCase().replace(/[^a-z0-9-]/g,"");
   if(code.length<4){ $("rcode").value=""; $("rcode").placeholder="Kam se kam 4 letters/numbers"; $("rcode").focus(); return; }
   const pin=$("rpin").value.replace(/\D/g,""); if(pin.length<4){ $("rpin").value=""; $("rpin").placeholder="PIN 4–8 digits chahiye"; $("rpin").focus(); return; }
   myName=$("name").value.trim()||"Me"; saveName(myName); try{localStorage.rc=code}catch(e){} myPin=pin; try{localStorage.rp=pin}catch(e){} hostAs("kp"+code); };
@@ -300,7 +301,7 @@ function setConn(c){
         if (String(d.pin || "") !== myPin) { if (++badCnt >= 5) lockUntil = Date.now() + 3e5; c.send({ t: "bad" }); setTimeout(() => { c.manual = true; try{c.close()}catch(e){} if (conn === c) conn = null; }, 400); return; }
         c.ok = true; show("room");
       }
-      otherName = String(d.name || "Wo").slice(0, 20); if(myMood) c.send({t:"x",k:"mood",e:myMood}); if(wl.length) c.send({t:"x",k:"wlh",l:wl}); if(mypos) c.send({t:"x",k:"loc",la:mypos[0],lo:mypos[1]});
+      otherName = String(d.name || "Wo").slice(0, 20); announceArrive(c); if(myMood) c.send({t:"x",k:"mood",e:myMood}); if(wl.length) c.send({t:"x",k:"wlh",l:wl}); if(mypos) c.send({t:"x",k:"loc",la:mypos[0],lo:mypos[1]});
     }
     else if (d.t === "bad") { c.manual = true; try{peer.destroy()}catch(e){} conn = null; show(roomParam ? "join" : "start"); setStatus("not connected", false); [$("gpin"), $("rpin")].forEach(i => { i.value = ""; i.placeholder = "❌ Galat PIN, phir daalo"; }); }
     else if (d.t === "chat") addMsg(String(d.text).slice(0, 1000), "them", otherName);
@@ -320,9 +321,14 @@ setInterval(() => {
   conn.send({ t: "p", ts: Date.now() });
   if (Date.now() - lastRx > 25000) setStatus("network weak...", false);
 }, 8000);
+function announceArrive(c){
+  beep(784,.08);
+  setTimeout(()=>{ if(!(conn===c&&c.open))return; const q=LS("ob",[]); if(q.length){ q.forEach(t=>c.send({t:"chat",text:t})); SV("ob",[]); } flushX(c); },1200);
+}
 function sendChat(){
   const v = $("msgIn").value.trim();
-  if (!v || !conn || !conn.open) return;
+  if (!v) return;
+  if (!conn || !conn.open) { const q=LS("ob",[]); q.push(v.slice(0,1000)); SV("ob",q.slice(-50)); addMsg(v,"me"); sysMsg("⏳ Wo aayegi toh ye chali jayegi"); $("msgIn").value=""; return; }
   conn.send({ t: "chat", text: v });
   addMsg(v, "me");if(secret&&norm(v)===norm(secret)){conn.send({t:"gs"});wGuessed(true)}
   $("msgIn").value = "";
@@ -1018,6 +1024,38 @@ $("imgIn").addEventListener("change",()=>{if(podCap===null)return;const c=podCap
 setInterval(()=>{const n=Date.now();let c1=0,c2=0;
  nts.forEach(x=>{if(x.f==="them"&&!x.sn&&x.at<=n){x.sn=1;c1=1;sysMsg("💌 "+otherName+" ki note khul gayi! (✨ Love notes)");fly("💌",3);beep(700,.1)}});if(c1)SV("nj",nts);
  if(conn&&conn.open){sch=sch.filter(m=>{if(m.at<=n){conn.send({t:"chat",text:m.t});addMsg(m.t,"me");c2=1;return false}return true});if(c2)SV("sch",sch)}},2e4);
+/* ---------- new: Miss you, Reasons, Daily question ---------- */
+XM.push(["ms","🥺","Miss you"],["rs","💗","Reasons I love you"],["dq","❓","Daily question"]);
+const DQ=["Aaj tera din kaisa gaya?","Aaj ki sabse achhi cheez kya hui?","Hamari sabse pyaari yaad kaunsi hai?","Agar kal chutti ho toh hum kya karein?","Mujhme tujhe sabse zyada kya pasand hai?","Ek cheez jo tu abhi mujhse kehna chahti/chahta hai?","Tera favourite gaana abhi kaunsa hai?","Hum pehli baar baat kiye the, tujhe kya yaad hai?","Agar hum ek din ke liye kahin bhi ja sakein, kahan?","Tujhe sabse zyada kis cheez se dar lagta hai?","Aaj sabse tasty kya khaya?","5 saal baad khud ko kahan dekhti/dekhta hai?","Meri koi aadat jo tujhe cute lagti hai?","Ek chhoti cheez jo tujhe khush kar deti hai?","Humari pehli date kaisi honi chahiye?","Aaj tune kya naya seekha?","Tujhe kaunsa mausam pasand hai aur kyun?","Agar mujhe gift dena ho toh kya doge/doge?","Bachpan ki sabse pyaari yaad kaunsi hai?","Ek cheez jo tu mere saath zaroor karna chahti/chahta hai?","Tujhe kis baat pe sabse zyada gussa aata hai?","Ek superpower mil jaye toh kaunsi?","Hamare ghar ka naam / jagah kaisi hogi?","Aaj mujhe kis cheez ke liye thanks bolna chahta/chahti hai?"];
+const dqDay=()=>Math.floor(Date.now()/864e5);
+let dqd=LS("dq",{}),rs=LS("rs",[]),rsShow="";
+const BB=(a,t,c="btn")=>`<button class="${c}" data-a="${a}">${t}</button>`;
+function flushX(c){
+ const d=dqd[dqDay()];if(d&&d.m)c.send({t:"x",k:"dqa",day:dqDay(),a:d.m});
+ rs.forEach(x=>{if(x.f==="me"&&!x.s){c.send({t:"x",k:"rs",id:x.id,r:x.t});x.s=1}});SV("rs",rs)}
+const _xr2=xr2;xr2=function(){let h=_xr2();
+ if(xv==="ms")h+=`<p class="card">Yaad aa rahi hai? 🥺</p>${BB("msb","🥺 Miss you bhejo","btn big")}`;
+ else if(xv==="rs"){const mine=rs.filter(x=>x.f==="me"),th=rs.filter(x=>x.f==="them");
+  h+=`<input class="xi" id="rsi" maxlength="150" placeholder="Main tujhse pyaar kyun karta/karti hoon...">${BB("rsa","➕ Reason add karo","btn wide")}`;
+  h+=`<p class="gs">Tune ${mine.length} reasons likhe · Tere liye ${th.length}</p>${BB("rsr","🎲 Ek reason dikhao","btn ghost wide")}`;
+  if(rsShow)h+=`<p class="card" style="font-size:20px">💗 ${E2(rsShow)}</p>`}
+ else if(xv==="dq"){const day=dqDay(),q=DQ[day%DQ.length],d=dqd[day]||{m:"",o:""};
+  h+=`<p class="card">${E2(q)}</p>`;
+  if(!d.m)h+=`<input class="xi" id="dqi" maxlength="200" placeholder="Tera jawab...">${BB("dqs","📨 Jawab bhejo","btn wide")}<p class="gs">Dono ke jawab dene ke baad hi dikhenge.</p>`;
+  else h+=`<p class="gs">Tera jawab:</p><p class="card">${E2(d.m)}</p>`+(d.o?`<p class="gs">Uska jawab:</p><p class="card">${E2(d.o)}</p>`:`<p class="gs">Uske jawab ka wait...</p>`)}
+ return h};
+Object.assign(XA,{
+ msb:()=>{if(!conn||!conn.open){sysMsg("Pehle connect hona padega.");return}xs({k:"ms"});fly("🥺",5)},
+ rsa:()=>{const t=$("rsi").value.trim().slice(0,150);if(!t)return;const id=Date.now()+"-"+Math.random().toString(36).slice(2,6),o=conn&&conn.open?1:0;rs.push({id,f:"me",t,s:o});rs=rs.slice(-200);SV("rs",rs);if(o)xs({k:"rs",id,r:t});xr()},
+ rsr:()=>{const th=rs.filter(x=>x.f==="them");rsShow=th.length?rnd(th).t:"Abhi koi reason nahi aaya.";xr()},
+ dqs:()=>{const a=$("dqi").value.trim().slice(0,200);if(!a)return;const day=dqDay(),d=dqd[day]||(dqd[day]={m:"",o:""});d.m=a;Object.keys(dqd).sort().slice(0,-30).forEach(k=>delete dqd[k]);SV("dq",dqd);xs({k:"dqa",day,a});xr()}});
+function xRx3(d){const k=d.k;
+ if(k==="ms"){sysMsg("🥺 Miss you!");fly("🥺",6);beep(520,.15);try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}
+ else if(k==="rs"&&typeof d.id==="string"&&typeof d.r==="string"){if(!rs.some(x=>x.id===d.id)){rs.push({id:d.id.slice(0,30),f:"them",t:d.r.slice(0,150)});rs=rs.slice(-200);SV("rs",rs);sysMsg("💗 Naya reason mila (✨ Reasons)")}if(xOpen&&xv==="rs")xr()}
+ else if(k==="dqa"&&isFinite(+d.day)&&Math.abs(+d.day-dqDay())<=1&&typeof d.a==="string"){const e=dqd[+d.day]||(dqd[+d.day]={m:"",o:""});e.o=d.a.slice(0,200);SV("dq",dqd);if(xOpen&&xv==="dq")xr()}
+ else return false;
+ return true}
+const _xr3=xRx;xRx=d=>{if(!xRx3(d))_xr3(d)};
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 
