@@ -1812,6 +1812,52 @@ menuHTML=function(){const ks=Object.keys(G),r=ks[Math.floor(Math.random()*ks.len
 $("gp").addEventListener("toggle",e=>{const d=e.target;if(d&&d.dataset&&d.dataset.ci!==undefined){const i=+d.dataset.ci;d.open?op.add(i):op.delete(i)}},true);
 if(typeof gpOpen!=="undefined"&&gpOpen&&!cur)render();
 })();
+/* ---------- live chat overlay (draw / watch / play) ---------- */
+(function(){
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const st=document.createElement("style");
+st.textContent="#dtick{display:none!important}#lc{position:fixed;left:0;right:0;bottom:90px;height:0;z-index:70;pointer-events:none;display:none}#lc.on{display:block}"+
+"#lcs{position:absolute;left:8px;bottom:0;width:min(80vw,330px);display:flex;flex-direction:column;gap:6px;align-items:flex-start}#lc.min #lcs{display:none}"+
+"#lcl{max-height:178px;overflow-y:auto;scrollbar-width:none;display:flex;flex-direction:column;gap:5px;align-items:flex-start;pointer-events:auto;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 24px);mask-image:linear-gradient(to bottom,transparent 0,#000 24px);padding-top:20px;overscroll-behavior:contain;touch-action:pan-y;max-width:100%}#lcl::-webkit-scrollbar{display:none}"+
+".lm{background:rgba(18,18,26,.55);color:#fff;font-size:14px;line-height:1.35;padding:6px 11px;border-radius:15px;max-width:100%;overflow-wrap:anywhere;text-shadow:0 1px 2px rgba(0,0,0,.4);animation:in .2s;flex:none}.lm.me{background:color-mix(in srgb,var(--rose) 72%,rgba(18,18,26,.4))}.lm b{font-weight:700;color:#ffc4d2;margin-right:5px}"+
+"#lcr{display:flex;gap:6px;align-items:center;pointer-events:auto;width:100%}#lcin{flex:1;min-width:0;border:0;border-radius:18px;padding:9px 13px;background:rgba(18,18,26,.6);color:#fff;font-size:15px;outline:0}#lcin::placeholder{color:#ddd}"+
+"#lcr button{flex:none;width:36px;height:36px;border:0;border-radius:50%;background:rgba(18,18,26,.6);color:#fff;font-size:16px;cursor:pointer;padding:0}"+
+"#lcb{position:fixed;right:10px;bottom:90px;width:48px;height:48px;border-radius:50%;background:rgba(18,18,26,.72);color:#fff;font-size:22px;display:none;align-items:center;justify-content:center;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 3px 12px rgba(0,0,0,.3)}#lc.min #lcb{display:flex}"+
+"#lcc{position:absolute;top:-5px;right:-5px;min-width:20px;height:20px;border-radius:10px;background:#e53935;color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 5px;box-sizing:border-box}#lcc.hidden{display:none!important}";
+document.head.appendChild(st);
+const lc=document.createElement("div");lc.id="lc";
+lc.innerHTML='<div id="lcs"><div id="lcl"></div><div id="lcr"><button id="lcm" type="button" aria-label="minimise">⌄</button><input id="lcin" type="text" placeholder="Reply..." autocomplete="off" enterkeyhint="send"><button id="lcsd" type="button" aria-label="send">➤</button></div></div><div id="lcb" role="button" aria-label="chat">💬<span id="lcc" class="hidden"></span></div>';
+document.body.appendChild(lc);
+const L=lc.querySelector("#lcl"),inp=lc.querySelector("#lcin"),bub=lc.querySelector("#lcb"),cnt=lc.querySelector("#lcc");
+let arr=[],unread=0,min=false,bubPos=false;
+try{min=localStorage.x_lcmin==="1"}catch(e){}
+function mkEl(m){const d=document.createElement("div");d.className="lm"+(m.w==="me"?" me":"");if(m.w!=="me"&&m.n){const b=document.createElement("b");b.textContent=m.n;d.appendChild(b)}d.appendChild(document.createTextNode(m.t));return d}
+function toBottom(){L.scrollTop=1e9}
+function render(){L.textContent="";arr.forEach(m=>L.appendChild(mkEl(m)));toBottom()}
+function badge(){cnt.textContent=unread>99?"99+":String(unread);cnt.classList.toggle("hidden",!unread)}
+function setMin(v){min=v;try{localStorage.x_lcmin=v?"1":"0"}catch(e){}lc.classList.toggle("min",v);if(!v){unread=0;badge();render()}}
+function push(w,n,t){if(!t)return;const m={w,n:n||"",t:String(t).slice(0,400)};arr.push(m);if(arr.length>60)arr.shift();
+ const near=L.scrollHeight-L.scrollTop-L.clientHeight<70;L.appendChild(mkEl(m));while(L.children.length>60)L.firstChild.remove();if(near||w==="me")toBottom();
+ if(w==="them"&&min){unread++;badge()}}
+try{const h=JSON.parse(localStorage.hist||"[]");if(Array.isArray(h))h.slice(-4).forEach(r=>{if(r&&r.t)arr.push({w:r.w==="me"?"me":"them",n:r.n||"",t:String(r.t).slice(0,400)})})}catch(e){}
+const _a=addMsg;addMsg=function(text,who,name){const r=_a.apply(this,arguments);try{push(who,name,text)}catch(e){}return r};
+if(typeof addImg==="function"){const _i=addImg;addImg=function(s,w,n){const r=_i.apply(this,arguments);try{push(w,n,"📷 Photo")}catch(e){}return r}}
+if(typeof addAud==="function"){const _u=addAud;addAud=function(s,w,n){const r=_u.apply(this,arguments);try{push(w,n,"🎙️ Voice note")}catch(e){}return r}}
+function send(){const v=inp.value.trim();if(!v)return;$("msgIn").value=v;sendChat();inp.value="";inp.focus()}
+lc.querySelector("#lcsd").onclick=send;inp.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing)send()});
+lc.querySelector("#lcm").onclick=()=>setMin(true);
+let drag=null;
+bub.addEventListener("pointerdown",e=>{try{bub.setPointerCapture(e.pointerId)}catch(x){}const r=bub.getBoundingClientRect();drag={dx:e.clientX-r.left,dy:e.clientY-r.top,sx:e.clientX,sy:e.clientY,mv:false}});
+bub.addEventListener("pointermove",e=>{if(!drag)return;if(Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)>6)drag.mv=true;if(drag.mv){bub.style.left=clamp(e.clientX-drag.dx,4,innerWidth-52)+"px";bub.style.top=clamp(e.clientY-drag.dy,4,innerHeight-52)+"px";bub.style.right="auto";bub.style.bottom="auto";bubPos=true}});
+const bend=()=>{if(drag&&!drag.mv)setMin(false);drag=null};bub.addEventListener("pointerup",bend);bub.addEventListener("pointercancel",()=>{drag=null});
+function tick(){const tab=document.body.dataset.tab,room=$("room"),vis=!room.classList.contains("hidden")&&(wbOpen||tab==="watch"||tab==="play");
+ lc.classList.toggle("on",vis);lc.classList.toggle("min",min);
+ if(tab==="chat"&&!wbOpen&&unread){unread=0;badge()}
+ if(!vis)return;
+ const a=wbOpen?$("ddock"):$("tabs");let b=90;if(a){const r=a.getBoundingClientRect();if(r.height)b=Math.max(8,innerHeight-r.top+8)}
+ lc.style.bottom=b+"px";if(!bubPos)bub.style.bottom=b+"px"}
+setInterval(tick,300);lc.classList.toggle("min",min);render();
+})();
 </script>
 
 </body>
