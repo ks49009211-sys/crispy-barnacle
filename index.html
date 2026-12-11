@@ -264,6 +264,25 @@ body[data-tab=play] #gp{flex:1;max-height:none;min-height:0;overflow-y:auto;padd
 
 .ic{width:20px;height:20px;display:block}header button .ic{margin:auto}
 .hm,#mood{display:none!important}
+#vmw{position:absolute;inset:0;display:none}#vmw iframe{width:100%;height:100%;border:0}
+#vbox[data-m=vim] #vmw{display:block}#vbox[data-m=vim] #ytw,#vbox[data-m=vim] #lv{display:none!important}#vbox[data-m=vim]::after{display:none!important}
+#vov{position:absolute;top:8px;right:8px;z-index:6;display:flex;gap:6px}#vbox:not(.has) #vov{display:none}
+#vov button,#fsb button{border:0;border-radius:12px;background:#000a;color:#fff;font-weight:800;font-size:15px;min-width:42px;height:38px;padding:0 10px;cursor:pointer;backdrop-filter:blur(6px)}
+#fsb{position:absolute;top:8px;left:8px;z-index:6;display:none;gap:6px}
+#vbox.fs #fsb,#vbox.pfs #fsb{display:flex}
+#vbox.fs,#vbox.pfs{border-radius:0!important;background:#000!important}
+#vbox.pfs{position:fixed!important;inset:0!important;width:100%!important;height:100%!important;z-index:80!important;max-height:none!important}
+#vbox.fs #vov,#vbox.pfs #vov{top:calc(8px + env(safe-area-inset-top,0px))}
+#wkb{border:0;border-radius:26px;padding:20px 16px;color:#fff;background:linear-gradient(135deg,#7a3cf0,#d62976);display:flex;align-items:center;gap:14px;text-align:left;width:100%;box-shadow:0 6px 20px rgba(122,60,240,.3);user-select:none;-webkit-user-select:none;touch-action:none;cursor:pointer;font-family:inherit}
+#wkb .wi{font-size:34px;width:60px;height:60px;border-radius:50%;background:#ffffff2e;display:flex;align-items:center;justify-content:center;flex:none}
+#wkb b{display:block;font-size:17px}#wkb small{font-size:12.5px;opacity:.9}
+#wkb.on{background:linear-gradient(135deg,#e04a6b,#ff9a6b);transform:scale(.98)}#wkb.on .wi{animation:wkp 1s infinite}
+@keyframes wkp{0%{box-shadow:0 0 0 0 #fff8}100%{box-shadow:0 0 0 18px #fff0}}
+#wkr{position:fixed;top:calc(70px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:65;background:#d62976;color:#fff;padding:9px 18px;border-radius:99px;font-weight:700;font-size:14px;box-shadow:0 6px 20px #0006;animation:wkp2 1s infinite alternate}
+@keyframes wkp2{to{transform:translateX(-50%) scale(1.06)}}
+#hstat{display:flex;gap:10px}#hstat div{flex:1;border-radius:20px;background:var(--panel);padding:12px 14px;box-shadow:0 3px 12px rgba(0,0,0,.1);min-width:0}
+#hstat small{display:block;color:var(--muted);font-size:12px;font-weight:700;margin-bottom:4px}#hstat b{font-size:15px;display:block;line-height:1.35}#hstat span{font-size:12px;color:var(--muted)}
+#hstat .lo b{color:#e0364f}#hstat .old{opacity:.55}
 </style>
 </head>
 <body>
@@ -307,6 +326,7 @@ body[data-tab=play] #gp{flex:1;max-height:none;min-height:0;overflow-y:auto;padd
 
 <!-- room -->
 <div id="pv" class="hidden"><a class="pb" id="pvd" download="photo.jpg" aria-label="download">⬇</a><button class="pb" id="pvx" aria-label="close">✕</button><img id="pvi" alt=""></div>
+<div id="wkr" class="hidden"></div>
 <div id="room" class="hidden">
   <div id="incoming" class="hidden">
     <span id="incText">Call aa rahi hai</span>
@@ -327,7 +347,7 @@ body[data-tab=play] #gp{flex:1;max-height:none;min-height:0;overflow-y:auto;padd
   </div>
   <div id="gp" class="hidden"></div>
   <div id="wb" class="hidden"><canvas id="cv"></canvas><div class="wt"><span id="cols"></span><button class="btn ghost" id="wsz">✏️ 4</button><button class="btn ghost" id="wun">↩️</button><button class="btn ghost" id="wclr">🧹</button><button class="btn ghost" id="wsv">💾</button></div><div class="wt"><button class="btn" id="wwd">🎲 New word (main banaunga)</button><b id="wword"></b></div></div>
-  <div id="vp" class="hidden"><div class="hcard" id="vwho"><div class="avs"><b id="wa1">M</b><b id="wa2">J</b></div><div><strong>Dono dekh rahe hain</strong><small>Pause, play, seek, dono kar sakte hain</small></div></div><div class="upn"><small>Up next</small><button data-u="yt"><i style="background:#7a3cf0"></i><span><b>YouTube link</b><em>Paste karke chalao</em></span></button><button data-u="vf"><i style="background:#0a8f6a"></i><span><b>Apni video</b><em>Phone se stream</em></span></button><button data-u="q"><i style="background:#d9622b"></i><span><b>Playlist</b><em>Saath ke gaane</em></span></button></div><div class="gh"><input type="text" id="vurl" placeholder="YouTube link paste karo"><button class="btn" id="vyt">▶️</button><button class="btn ghost" id="vf">📁</button><button class="btn ghost" id="vqb">➕</button><input type="file" id="vfile" accept="video/*" class="hidden"></div><div class="gh" id="vt2"><button class="btn ghost" id="vmu">🎵</button><button class="btn ghost" id="vsb">💬</button><button class="btn ghost" id="vci">🌙</button><button class="btn ghost" id="vcd">⏳</button><select id="vql" class="xi" style="flex:2;margin:0"><option value="400000">Low</option><option value="1000000" selected>Medium</option><option value="2500000">High</option></select><input type="file" id="vsf" accept=".srt,.vtt,text/*" class="hidden"></div><p id="vhint" class="gs hidden"></p><div id="vbox"><div id="ytw" class="hidden"><div id="ytp"></div></div><video id="lv" class="hidden" controls playsinline></video><div id="sub"></div></div><div id="rc" class="hidden"><input type="range" id="rsl" min="0" max="100" value="0" step="1" style="width:100%;margin:8px 0 4px"><div class="gh"><button class="btn ghost" id="rb">⏪ 10</button><button class="btn" id="rp">⏯️</button><button class="btn ghost" id="rf">10 ⏩</button></div></div></div>
+  <div id="vp" class="hidden"><div class="hcard" id="vwho"><div class="avs"><b id="wa1">M</b><b id="wa2">J</b></div><div><strong>Dono dekh rahe hain</strong><small>Pause, play, seek, dono kar sakte hain</small></div></div><div class="upn"><small>Up next</small><button data-u="yt"><i style="background:#7a3cf0"></i><span><b>Video link</b><em>YouTube, Vimeo, mp4 link</em></span></button><button data-u="vf"><i style="background:#0a8f6a"></i><span><b>Apni video</b><em>Phone se stream</em></span></button><button data-u="q"><i style="background:#d9622b"></i><span><b>Playlist</b><em>Saath ke gaane</em></span></button></div><div class="gh"><input type="text" id="vurl" placeholder="Video link paste karo (YouTube, Vimeo, .mp4)"><button class="btn" id="vyt">▶️</button><button class="btn ghost" id="vf">📁</button><button class="btn ghost" id="vqb">➕</button><input type="file" id="vfile" accept="video/*" class="hidden"></div><div class="gh" id="vt2"><button class="btn ghost" id="vmu">🎵</button><button class="btn ghost" id="vsb">💬</button><button class="btn ghost" id="vci">🌙</button><button class="btn ghost" id="vcd">⏳</button><select id="vql" class="xi" style="flex:2;margin:0"><option value="400000">Low</option><option value="1000000" selected>Medium</option><option value="2500000">High</option></select><input type="file" id="vsf" accept=".srt,.vtt,text/*" class="hidden"></div><p id="vhint" class="gs hidden"></p><div id="vbox"><div id="ytw" class="hidden"><div id="ytp"></div></div><div id="vmw"></div><video id="lv" class="hidden" controls playsinline></video><div id="sub"></div><div id="vov"><button id="vrate" type="button" aria-label="speed">1x</button><button id="vfs" type="button" aria-label="fullscreen">⛶</button></div><div id="fsb"><button id="fsb1" type="button">⏪</button><button id="fsp" type="button">⏯️</button><button id="fsb2" type="button">⏩</button><button id="fsx" type="button" aria-label="close">✕</button></div></div><div id="rc" class="hidden"><input type="range" id="rsl" min="0" max="100" value="0" step="1" style="width:100%;margin:8px 0 4px"><div class="gh"><button class="btn ghost" id="rb">⏪ 10</button><button class="btn" id="rp">⏯️</button><button class="btn ghost" id="rf">10 ⏩</button></div></div></div>
   <div id="xp" class="hidden"><div id="xc"></div></div>
   <div id="home">
     <div class="hcard"><div class="avs"><b id="hav1">M</b><b id="hav2">J</b></div><div><strong id="hptxt">Dono room mein hain</strong><small id="hpsub"></small></div><span class="hd" id="hdot"></span></div>
@@ -338,6 +358,8 @@ body[data-tab=play] #gp{flex:1;max-height:none;min-height:0;overflow-y:auto;padd
       <button data-c="draw"><i style="background:#7a3cf0"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16z"/></svg></i>Draw</button>
       <button data-c="watch"><i style="background:#0a8f6a"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg></i>Watch</button>
     </div>
+    <div id="hstat"><div id="hs1"><small>Tera phone</small><b>—</b></div><div id="hs2"><small>Unka phone</small><b>—</b></div></div>
+    <button id="wkb" type="button"><span class="wi">🎙️</span><span><b>Walkie-talkie</b><small id="wks">Dabake rakho aur bolo. Seedha unke phone pe sunai dega.</small></span></button>
     <div class="hm"><small>Aaj ka mood</small><div class="hc"><span class="chip">Tera: <b id="hmy">—</b></span><span class="chip"><span id="hmn">Wo</span>: <b id="hth">—</b></span><button class="chip" id="hmb">Badlo</button></div></div>
   </div>
   <div id="msgs"></div>
@@ -447,6 +469,7 @@ setInterval(()=>{ if(everConn&&!(conn&&conn.open)) kick(); },10000);
 
 function wirePeer(){
   peer.on("call", c => {
+    if (c.metadata && c.metadata.walkie) { if (window.wkRecv) wkRecv(c); else c.close(); return; }
     if (c.metadata && c.metadata.watch) { wRecv(c); return; }
     if (call || pendingCall) { c.close(); return; }
     pendingCall = c;
@@ -987,7 +1010,7 @@ $("imgBtn").onclick=()=>$("imgIn").click();
 $("imgIn").onchange=e=>{const f=e.target.files[0];e.target.value="";if(!f||!conn||!conn.open)return;const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const k=Math.min(1,640/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*k;c.height=im.height*k;c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);const d=c.toDataURL("image/jpeg",.6);conn.send({t:"img",d});addImg(d,"me")};im.onerror=()=>URL.revokeObjectURL(u);im.src=u};
 /* ---------- watch together (YouTube + own videos) ---------- */
 let vOpen=false,vm="",yp=null,ytReady=0,ign=0,pendYT=null;const lv=$("lv");
-const vSend=o=>{if(conn&&conn.open)conn.send(Object.assign({t:"v"},o))};
+const vSend=o=>{if(o.k==="play"||o.k==="pause")window.vLead=1;if(conn&&conn.open)conn.send(Object.assign({t:"v"},o))};
 function vShow(v){vOpen=v;$("vp").classList.toggle("hidden",!v);$("room").classList.toggle("vid",v);
  if(v){if(wbOpen)wbShow(false);if(gpOpen)openGP(false)}else{try{lv.pause();if(yp&&ytReady)yp.pauseVideo()}catch(e){}}}
 $("vbtn").onclick=()=>vShow(!vOpen);
@@ -1390,6 +1413,151 @@ PAL=S('<path d="M12 3a9 9 0 100 18c1.3 0 2-.8 2-1.8 0-1-.7-1.4-.7-2.3 0-.9.7-1.6
 DOTS=S('<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>');
 const ic=()=>{$("lnk").innerHTML=LNK;$("snd").innerHTML=snd?BELL:BELLX;$("thm").innerHTML=PAL};
 ic();["snd","thm"].forEach(i=>$(i).addEventListener("click",ic));window.__ic={LNK,BELL,BELLX,PAL,DOTS,ic};
+})();
+
+/* ===== walkie-talkie + live status strip ===== */
+(function(){
+const wkb=$("wkb"),wks=$("wks"),pill=$("wkr"),WK0=wks.textContent;
+let held=false,stream=null,out=null,inc=null,idle=null,ready=false,rdyT=null;
+const au=new Audio();au.autoplay=true;au.playsInline=true;
+function tracks(on){if(stream)stream.getAudioTracks().forEach(t=>t.enabled=on)}
+function ui(on,txt){wkb.classList.toggle("on",on);wks.textContent=txt||WK0}
+function closeOut(){try{out&&out.close()}catch(e){}out=null;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}ready=false}
+function isReady(){try{const st=out&&out.peerConnection&&out.peerConnection.iceConnectionState;return st==="connected"||st==="completed"}catch(e){return false}}
+async function start(e){e.preventDefault();if(held)return;
+ if(!conn||!conn.open||!peer){sysMsg("Pehle connect hona padega.");return}
+ held=true;clearTimeout(idle);ui(true,"⏳ Connect ho raha hai...");
+ try{
+  if(!stream||!stream.active){stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}
+  if(!held){tracks(false);return}
+  tracks(true);
+  if(!out||!out.open&&!isReady()){try{out&&out.close()}catch(x){}out=peer.call(conn.peer,stream,{metadata:{walkie:true}});const o=out;o.on("close",()=>{if(out===o){out=null;ready=false}});o.on("error",()=>{if(out===o){out=null;ready=false}})}
+  xs({k:"wk",on:1});
+  clearInterval(rdyT);ready=isReady();if(ready)ui(true,"🔴 Bolo, sun rahi hai");
+  rdyT=setInterval(()=>{if(!held){clearInterval(rdyT);return}if(isReady()){clearInterval(rdyT);ready=true;ui(true,"🔴 Bolo, sun rahi hai");navigator.vibrate&&navigator.vibrate(25)}},150);
+ }catch(x){held=false;ui(false);sysMsg("Mic ki permission nahi mili.")}}
+function stop(){if(!held)return;held=false;clearInterval(rdyT);tracks(false);xs({k:"wk",on:0});ui(false);
+ clearTimeout(idle);idle=setTimeout(closeOut,60000)}
+wkb.addEventListener("pointerdown",start);["pointerup","pointercancel","pointerleave"].forEach(t=>wkb.addEventListener(t,stop));wkb.addEventListener("contextmenu",e=>e.preventDefault());
+
+window.wkRecv=function(c){
+ if(!conn||!conn.open||c.peer!==conn.peer){try{c.close()}catch(e){}return}
+ try{inc&&inc.close()}catch(e){}inc=c;c.answer();
+ c.on("stream",st=>{au.srcObject=st;au.play().catch(()=>{pill.textContent="🔇 Awaaz ke liye screen pe tap karo";pill.classList.remove("hidden");document.addEventListener("click",()=>{au.play().catch(()=>{});pill.classList.add("hidden")},{once:true})})});
+ c.on("close",()=>{if(inc===c){inc=null;au.srcObject=null;pill.classList.add("hidden")}});
+};
+
+/* battery + network strip */
+let bat=null,mine={l:null,c:false,n:"",ms:0},them=null,warned=0,sentFor=null,lastSend=0;
+if(navigator.getBattery)navigator.getBattery().then(b=>{bat=b;["levelchange","chargingchange"].forEach(t=>b.addEventListener(t,()=>{snap();send()}));snap();send()}).catch(()=>{});
+function snap(){const cn=navigator.connection||{},m=/(\d+)ms/.exec($("status").textContent||"");
+ mine={l:bat?bat.level:null,c:bat?bat.charging:false,n:cn.type==="wifi"?"Wi-Fi":(cn.effectiveType||"").toUpperCase(),ms:m?+m[1]:0}}
+function send(){if(!conn||!conn.open)return;snap();lastSend=Date.now();xs({k:"bat",l:mine.l,c:mine.c?1:0,n:mine.n,ms:mine.ms})}
+setInterval(()=>{if(!conn||!conn.open){sentFor=null;return}if(sentFor!==conn){sentFor=conn;setTimeout(send,1500)}else if(Date.now()-lastSend>25000)send()},3000);
+function fmt(o,old){if(!o)return"—";const lv=o.l==null?"🔋 —":(o.c?"⚡":(o.l<=.15?"🪫":"🔋"))+" "+Math.round(o.l*100)+"%";
+ const net=[o.n,o.ms?o.ms+"ms":""].filter(Boolean).join(" · ");return lv+(net?"<br><span>📶 "+net+"</span>":"")}
+function render(){snap();const live=conn&&conn.open,fresh=them&&Date.now()-them.ts<90000&&live;
+ const a=$("hs1"),b=$("hs2");if(!a)return;a.querySelector("b").innerHTML=fmt(mine);a.classList.toggle("lo",mine.l!=null&&mine.l<=.15&&!mine.c);
+ b.querySelector("small").textContent=(otherName||"Unka")+" ka phone"+(them&&!fresh?" (pehle ka)":"");
+ b.querySelector("b").innerHTML=fmt(them);b.classList.toggle("old",!!them&&!fresh);b.classList.toggle("lo",!!them&&fresh&&them.l!=null&&them.l<=.15&&!them.c)}
+const _rh=refreshHome;refreshHome=function(){_rh();render()};
+
+const _xr9=xRx;xRx=function(d){
+ if(d&&d.k==="wk"){if(d.on){pill.textContent="🔊 "+otherName+" bol rahi hai...";pill.classList.remove("hidden");navigator.vibrate&&navigator.vibrate(20)}else pill.classList.add("hidden");return}
+ if(d&&d.k==="bat"){const l=typeof d.l==="number"&&d.l>=0&&d.l<=1?d.l:null;them={l,c:!!d.c,n:String(d.n||"").slice(0,8),ms:Math.max(0,Math.min(99999,+d.ms||0)),ts:Date.now()};
+  if(l!=null){if(d.c||l>.2)warned=0;else if(l<=.05&&warned<2){warned=2;sysMsg("🪫 "+otherName+" ki battery sirf "+Math.round(l*100)+"% hai!");beep(500,.15)}else if(l<=.15&&warned<1){warned=1;sysMsg("🪫 "+otherName+" ki battery "+Math.round(l*100)+"% reh gayi, charger lagane ko bol.");beep(500,.1)}}
+  if(RM.classList.contains("home"))render();return}
+ _xr9(d)};
+window.addEventListener("pagehide",()=>{try{closeOut()}catch(e){}});
+})();
+
+/* ===== video: any link, strict two-way sync, speed, fullscreen ===== */
+(function(){
+const vb=$("vbox");let vp=null,vimT=0,vimPl=false,pendLoad=null,rate=1;
+const RATES=[1,1.25,1.5,2,.75],owd=()=>{const m=/(\d+)ms/.exec($("status").textContent||"");return Math.min(400,m?+m[1]/2:0)/1000};
+const blocked=()=>{$("vhint").textContent="▶️ Video pe ek baar tap karo, phir sync ho jayegi";$("vhint").classList.remove("hidden")};
+const stopVim=()=>{try{vp&&vp.pause().catch(()=>{})}catch(e){}};
+const posNow=()=>{try{if(vm==="yt"&&yp&&ytReady)return yp.getCurrentTime();if(vm==="vim")return vimT;if(vm==="file"&&lv.getAttribute("src"))return lv.currentTime}catch(e){}return null};
+const playNow=()=>{try{if(vm==="yt"&&yp&&ytReady)return yp.getPlayerState()===1;if(vm==="vim")return vimPl;return !lv.paused}catch(e){return false}};
+function apply(pl,p){ign=Date.now()+1500;
+ try{
+ if(vm==="yt"&&yp&&ytReady){if(Math.abs(yp.getCurrentTime()-p)>1)yp.seekTo(p,true);pl?yp.playVideo():yp.pauseVideo()}
+ else if(vm==="vim"&&vp){if(Math.abs(vimT-p)>1)vp.setCurrentTime(p).catch(()=>{});pl?vp.play().catch(blocked):vp.pause().catch(()=>{})}
+ else if(vm==="file"&&lv.getAttribute("src")){if(Math.abs(lv.currentTime-p)>1)lv.currentTime=p;pl?lv.play().catch(blocked):lv.pause()}
+ }catch(e){}}
+function setRate(r,fromRemote){rate=r;$("vrate").textContent=(r===1?"1":String(r))+"x";
+ try{if(vm==="yt"&&yp&&ytReady)yp.setPlaybackRate(r);else if(vm==="vim"&&vp)vp.setPlaybackRate(r).catch(()=>{});else if(vm!=="rs")lv.playbackRate=r}catch(e){}
+ if(!fromRemote)vSend({k:"rate",r})}
+$("vrate").onclick=()=>setRate(RATES[(RATES.indexOf(rate)+1)%RATES.length]);
+
+/* --- Vimeo --- */
+function loadVimeo(id,h){vm="vim";vb.dataset.m="vim";try{lv.pause();if(yp&&ytReady)yp.pauseVideo()}catch(e){}$("vhint").classList.add("hidden");
+ const go=()=>{const w=$("vmw");w.innerHTML="";const f=document.createElement("iframe");f.src="https://player.vimeo.com/video/"+id+"?playsinline=1"+(h?"&h="+h:"");f.allow="autoplay; fullscreen; picture-in-picture";f.allowFullscreen=true;w.appendChild(f);
+  vimT=0;vimPl=false;vp=new Vimeo.Player(f);
+  vp.on("play",e=>{vimPl=true;if(Date.now()<ign)return;vSend({k:"play",p:vimT})});
+  vp.on("pause",()=>{vimPl=false;if(Date.now()<ign)return;vSend({k:"pause",p:vimT})});
+  vp.on("seeked",e=>{vimT=e.seconds;if(Date.now()<ign)return;vSend({k:vimPl?"play":"pause",p:vimT})});
+  vp.on("timeupdate",e=>{vimT=e.seconds});vp.on("ended",()=>{vimPl=false;if(typeof nextQ==="function")nextQ()});
+  if(rate!==1)vp.setPlaybackRate(rate).catch(()=>{})};
+ if(window.Vimeo&&Vimeo.Player)go();else if(!$("vma")){const sc=document.createElement("script");sc.id="vma";sc.src="https://player.vimeo.com/api/player.js";sc.onload=go;sc.onerror=()=>{$("vhint").textContent="❌ Vimeo load nahi hua (net check karo)";$("vhint").classList.remove("hidden")};document.head.appendChild(sc)}else $("vma").addEventListener("load",go,{once:true})}
+
+/* --- direct video link --- */
+function loadUrl(u,mine){vb.dataset.m="";stopVim();try{if(yp&&ytReady)yp.pauseVideo()}catch(e){}
+ if(lv.dataset.u){URL.revokeObjectURL(lv.dataset.u);delete lv.dataset.u}
+ lv.srcObject=null;lv.src=u;vm="file";$("ytw").classList.add("hidden");lv.classList.remove("hidden");$("vhint").classList.add("hidden");lv.playbackRate=rate;
+ pendLoad=mine?u:null}
+lv.addEventListener("loadedmetadata",()=>{if(pendLoad&&lv.getAttribute("src")===pendLoad){vSend({k:"load",s:"url",u:pendLoad});pendLoad=null}});
+lv.addEventListener("error",()=>{if(vm==="file"&&lv.getAttribute("src")&&!lv.dataset.u){pendLoad=null;$("vhint").textContent="❌ Ye link video ki tarah load nahi hui. Ya to direct video link nahi hai, ya site ne block kiya. Video file upload karke dekho.";$("vhint").classList.remove("hidden")}});
+
+/* --- one link box for everything --- */
+const NO=/(instagram|facebook|fb\.watch|netflix|hotstar|primevideo|amazon\.|jiocinema|sonyliv|zee5|tiktok|twitter\.com|x\.com|spotify|disneyplus)/i;
+function openLink(raw){raw=(raw||"").trim();let m;const bad=t=>{$("vurl").placeholder=t};
+ if(m=raw.match(YTR)){loadYT(m[1]);vSend({k:"load",s:"yt",id:m[1]});return}
+ if(m=/vimeo\.com\/(?:[^?#]*\/)?(\d{5,12})(?:\/([a-z0-9]+))?/i.exec(raw)){const h=m[2]||((/[?&]h=([a-z0-9]+)/i.exec(raw)||[])[1])||"";loadVimeo(m[1],h);vSend({k:"load",s:"vm",id:m[1],h});return}
+ if(!/^https?:\/\//i.test(raw)){bad("❌ Poora link daalo (https://...)");return}
+ if(!/^https:\/\//i.test(raw)){bad("❌ http link nahi chalti, https wali chahiye");return}
+ if(NO.test(raw)){bad("❌ Ye site apne videos bahar chalane nahi deti");sysMsg("ℹ️ Instagram, Netflix, Hotstar jaisi sites ke video yahan nahi chalte. Video file upload karo (📁).");return}
+ loadUrl(raw,true)}
+$("vyt").onclick=()=>{const v=$("vurl").value;$("vurl").value="";openLink(v)};
+$("vurl").addEventListener("keydown",e=>{if(e.key==="Enter")$("vyt").click()});
+
+/* --- keep both phones on the same second --- */
+const _ly=loadYT;loadYT=function(id){vb.dataset.m="";stopVim();_ly(id)};
+$("vfile").addEventListener("change",()=>{vb.dataset.m="";stopVim()});
+const _wr=wRecv;wRecv=function(c){vb.dataset.m="";stopVim();_wr(c)};
+const _vs=vShow;vShow=function(v){_vs(v);if(!v)stopVim()};
+const _vr=vRx;vRx=function(d){
+ if(d.k==="load"){
+  if(d.s==="vm"&&/^\d{5,12}$/.test(String(d.id))){if(!vOpen)vShow(true);loadVimeo(String(d.id),/^[a-z0-9]{6,20}$/i.test(String(d.h||""))?String(d.h):"");sysMsg(otherName+" ne Vimeo video khola 🎬");return}
+  if(d.s==="url"&&typeof d.u==="string"&&/^https:\/\//i.test(d.u)&&d.u.length<2000){if(!vOpen)vShow(true);loadUrl(d.u,false);sysMsg(otherName+" ne video link khola 🎬");return}
+  vb.dataset.m="";stopVim();return _vr(d)}
+ if(d.k==="rate"){const r=+d.r;if(RATES.includes(r))setRate(r,true);return}
+ if(d.k==="hb"){if(!vOpen||vm==="rs"||vm==="tx"||vm==="")return;const pl=!!d.pl,p=(+d.p||0)+(pl?owd():0),cur=posNow();if(cur===null)return;
+  if(playNow()!==pl||Math.abs(cur-p)>1.2)apply(pl,p);return}
+ if(d.k==="play"||d.k==="pause"){window.vLead=0;const pl=d.k==="play",p=(+d.p||0)+(pl?owd():0);
+  if(vm==="vim"){apply(pl,p);return}
+  return _vr(Object.assign({},d,{p}))}
+ return _vr(d)};
+setInterval(()=>{if(window.vLead&&vOpen&&conn&&conn.open&&(vm==="yt"||vm==="vim"||vm==="file")){const p=posNow();if(p!==null)vSend({k:"hb",p,pl:playNow()?1:0})}},2000);
+
+/* --- fullscreen, landscape --- */
+const ca=$("callArea"),home=ca.parentNode,nxt=ca.nextSibling;
+const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
+function fsOn(on){vb.classList.toggle("fs",on);
+ if(on){vb.appendChild(ca);keepAwake()}else{vb.classList.remove("pfs");if(ca.parentNode===vb){if(nxt&&nxt.parentNode===home)home.insertBefore(ca,nxt);else home.appendChild(ca)}try{screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock()}catch(e){}}}
+async function enterFs(){const rq=vb.requestFullscreen||vb.webkitRequestFullscreen;let ok=false;
+ if(rq){try{await rq.call(vb);ok=true}catch(e){}}
+ if(!ok){vb.classList.add("pfs");fsOn(true)}
+ try{await screen.orientation.lock("landscape")}catch(e){}}
+function exitFs(){if(fsEl()){try{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}}else if(vb.classList.contains("pfs"))fsOn(false)}
+["fullscreenchange","webkitfullscreenchange"].forEach(t=>document.addEventListener(t,()=>fsOn(fsEl()===vb)));
+$("vfs").onclick=()=>{(fsEl()||vb.classList.contains("pfs"))?exitFs():enterFs()};$("fsx").onclick=exitFs;
+const seekBy=dt=>{if(vm==="rs"){rctl("seek",Math.max(0,rc.c+dt));return}const p=posNow();if(p===null)return;const t=Math.max(0,p+dt);
+ if(vm==="yt")yp.seekTo(t,true);else if(vm==="vim")vp.setCurrentTime(t).catch(()=>{});else lv.currentTime=t};
+$("fsb1").onclick=()=>seekBy(-10);$("fsb2").onclick=()=>seekBy(10);
+$("fsp").onclick=()=>{if(vm==="rs"){rctl(rc.p?"play":"pause");return}const pl=playNow();
+ try{if(vm==="yt")pl?yp.pauseVideo():yp.playVideo();else if(vm==="vim")pl?vp.pause():vp.play();else pl?lv.pause():lv.play().catch(blocked)}catch(e){}};
+setInterval(()=>{vb.classList.toggle("has",!!vm);$("vrate").style.display=vm==="rs"?"none":""},700);
 })();
 </script>
 
