@@ -34,6 +34,7 @@ input[type=text]{width:100%;padding:13px 14px;border-radius:12px;border:1px soli
 .btn.bad{background:var(--bad);color:#fff}
 .linkbox{background:var(--panel);border:1px dashed var(--line);border-radius:12px;padding:12px;word-break:break-all;font-size:14px}
 .hidden{display:none!important}
+#pv{position:fixed;inset:0;z-index:70;background:#000e;display:flex;align-items:center;justify-content:center;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}#pv img{max-width:100%;max-height:100%;object-fit:contain}#pv .pb{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));width:46px;height:46px;border-radius:50%;border:0;background:#ffffff26;color:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer}#pvx{right:14px}#pvd{right:70px}.m img{cursor:zoom-in}
 #room{flex:1;display:flex;flex-direction:column;min-height:0}
 #callArea{position:relative;background:#000;height:42%;min-height:200px;flex:none}
 #remote{width:100%;height:100%;object-fit:cover;background:#000}
@@ -224,12 +225,51 @@ body:has(#room.home:not(.hidden)) #status,body:has(#start:not(.hidden)) #status{
 .lt #qe{display:none}.lt #room:has(#msgIn:focus) #qe{display:flex}
 .lt #tabs{margin:6px 18px 14px;height:64px;border-radius:32px}
 .lt .m.me{background:linear-gradient(135deg,#ff9a6b,#e8476a)}
+/* ---- cream skin v3: PDF same-to-same ---- */
+#hback,#hcall,#hvid,.hav{display:none}
+body[data-tab=chat] #hback,body[data-tab=chat] .hav{display:flex}
+body[data-tab=chat] #hcall,body[data-tab=chat] #hvid{display:flex}
+body[data-tab=chat] #lnk,body[data-tab=chat] #snd,body[data-tab=chat] #thm,body[data-tab=chat] #mood{display:none}
+header #hback{width:auto;background:none;box-shadow:none;font-size:34px;line-height:1;padding:0 4px 4px 0;color:var(--text)}
+header #hcall,header #hvid{width:46px;height:46px;border-radius:16px;align-items:center;justify-content:center;order:6;font-size:18px}
+.hav{width:46px;height:46px;border-radius:50%;background:#ff9a6b;color:#fff;font-weight:800;font-size:18px;align-items:center;justify-content:center;flex:none;order:0}
+body[data-tab=chat] #status{display:block;background:none;box-shadow:none;padding:0;font-size:13px;color:#0a8f6a;order:0}
+body[data-tab=chat] header h1{font-size:19px}
+body[data-tab=watch] #status,body[data-tab=play] #status{display:none}
+/* voice note */
+.vnp{display:flex;align-items:center;gap:12px;min-width:210px;padding:2px 0}.vnp button{width:38px;height:38px;border-radius:50%;border:0;background:#e8476a;color:#fff;font-size:14px;flex:none}
+.vnp .bar{flex:1;height:5px;border-radius:5px;background:rgba(43,27,36,.15);overflow:hidden}.vnp .bar i{display:block;height:100%;width:0;background:#e8476a}.vnp span{font-size:13px}
+.m.me .vnp .bar{background:#fff5}.m.me .vnp .bar i{background:#fff}.m.me .vnp button{background:#fff;color:#e8476a}
+/* watch */
+.lt #vp{padding:6px 16px 10px;gap:12px;display:flex;flex-direction:column;overflow-y:auto}.lt #vp.hidden{display:none}
+.lt #vbox{border-radius:34px;min-height:210px;background:linear-gradient(135deg,#3f2a6b,#e04a6b);position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.lt #vbox:has(#ytw.hidden):has(#lv.hidden)::after{content:"▶";width:76px;height:76px;border-radius:50%;background:#ffffff40;color:#fff;font-size:30px;display:flex;align-items:center;justify-content:center}
+.lt #vp>.gh{display:none}.lt #vp.showin>.gh:first-of-type{display:flex}.lt #vt2{display:none!important}
+.upn small{display:block;font-size:15px;font-weight:800;margin:6px 2px 10px}
+.upn button{display:flex;align-items:center;gap:14px;width:100%;border:0;background:none;padding:8px 0;text-align:left;color:var(--text)}
+.upn i{width:84px;height:54px;border-radius:16px;flex:none}.upn b{display:block;font-size:16px}.upn em{font-style:normal;font-size:13px;color:var(--muted)}
+/* play */
+.lt #gp .gs,.lt #gp .btn.wide{display:none}
+.pbn{display:flex;flex-direction:column;justify-content:center;width:100%;border:0;text-align:left;color:#fff;border-radius:34px;padding:26px 24px;min-height:120px;background:linear-gradient(135deg,#7c3aed,#e8476a);margin-bottom:12px}
+.pbn small{font-size:14px;font-weight:700;opacity:.9}.pbn strong{font-size:26px;font-weight:800;margin-top:4px}
+.lt #gp .ct{display:none}.lt #gp .menu{display:flex;flex-direction:column;gap:10px;margin:0 0 10px}
+.lt #gp .menu .btn{display:flex;align-items:center;gap:14px;text-align:left;background:#fff;border:0;border-radius:30px;padding:12px 14px;font-size:17px;font-weight:700;box-shadow:0 4px 16px rgba(43,27,36,.08);color:var(--text);flex-wrap:nowrap}
+.lt #gp .menu .btn i{width:52px;height:52px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:24px;flex:none}
+.lt #gp .menu .btn span{flex:1}.lt #gp .menu .btn b{background:#ffeef0;color:#e04a6b;font-size:14px;padding:11px 18px;border-radius:20px}
+header #hback{order:-2!important;font-size:38px}.hav{order:-1!important}body[data-tab=chat] #status{order:2!important;margin-top:1px}
+.lt #vbox{order:-2}.lt #vwho{order:-1;flex:none}.lt #rc{order:1}
+body[data-tab=watch] #msgs,body[data-tab=watch] #qe,body[data-tab=watch] #bar{display:none!important}
+body[data-tab=play] #msgs,body[data-tab=play] #qe,body[data-tab=play] #bar,body[data-tab=play] #rpv{display:none!important}
+body[data-tab=play] #gp{flex:1;max-height:none;min-height:0;overflow-y:auto;padding:6px 14px 10px}
+
+.ic{width:20px;height:20px;display:block}header button .ic{margin:auto}
+.hm,#mood{display:none!important}
 </style>
 </head>
 <body>
 <header>
   <div class="dot" id="dot"></div>
-  <div class="hl"><small id="greet"></small><h1>Our Room</h1></div>
+  <button id="hback" aria-label="back">‹</button><div class="hav" id="hav">J</div><div class="hl"><small id="greet"></small><h1>Our Room</h1></div><button id="hcall" aria-label="call">📞</button><button id="hvid" aria-label="video">🎥</button>
   <span id="mood" style="font-size:20px"></span><span id="pres">👤 1/2</span><span id="status">not connected</span>
   <button id="lnk" aria-label="link">🔗</button><button id="snd" aria-label="sound">🔔</button><button id="thm" aria-label="theme">🌈</button>
 </header>
@@ -266,6 +306,7 @@ body:has(#room.home:not(.hidden)) #status,body:has(#start:not(.hidden)) #status{
 </div>
 
 <!-- room -->
+<div id="pv" class="hidden"><a class="pb" id="pvd" download="photo.jpg" aria-label="download">⬇</a><button class="pb" id="pvx" aria-label="close">✕</button><img id="pvi" alt=""></div>
 <div id="room" class="hidden">
   <div id="incoming" class="hidden">
     <span id="incText">Call aa rahi hai</span>
@@ -286,7 +327,7 @@ body:has(#room.home:not(.hidden)) #status,body:has(#start:not(.hidden)) #status{
   </div>
   <div id="gp" class="hidden"></div>
   <div id="wb" class="hidden"><canvas id="cv"></canvas><div class="wt"><span id="cols"></span><button class="btn ghost" id="wsz">✏️ 4</button><button class="btn ghost" id="wun">↩️</button><button class="btn ghost" id="wclr">🧹</button><button class="btn ghost" id="wsv">💾</button></div><div class="wt"><button class="btn" id="wwd">🎲 New word (main banaunga)</button><b id="wword"></b></div></div>
-  <div id="vp" class="hidden"><div class="gh"><input type="text" id="vurl" placeholder="YouTube link paste karo"><button class="btn" id="vyt">▶️</button><button class="btn ghost" id="vf">📁</button><button class="btn ghost" id="vqb">➕</button><input type="file" id="vfile" accept="video/*" class="hidden"></div><div class="gh" id="vt2"><button class="btn ghost" id="vmu">🎵</button><button class="btn ghost" id="vsb">💬</button><button class="btn ghost" id="vci">🌙</button><button class="btn ghost" id="vcd">⏳</button><select id="vql" class="xi" style="flex:2;margin:0"><option value="400000">Low</option><option value="1000000" selected>Medium</option><option value="2500000">High</option></select><input type="file" id="vsf" accept=".srt,.vtt,text/*" class="hidden"></div><p id="vhint" class="gs hidden"></p><div id="vbox"><div id="ytw" class="hidden"><div id="ytp"></div></div><video id="lv" class="hidden" controls playsinline></video><div id="sub"></div></div><div id="rc" class="hidden"><input type="range" id="rsl" min="0" max="100" value="0" step="1" style="width:100%;margin:8px 0 4px"><div class="gh"><button class="btn ghost" id="rb">⏪ 10</button><button class="btn" id="rp">⏯️</button><button class="btn ghost" id="rf">10 ⏩</button></div></div></div>
+  <div id="vp" class="hidden"><div class="hcard" id="vwho"><div class="avs"><b id="wa1">M</b><b id="wa2">J</b></div><div><strong>Dono dekh rahe hain</strong><small>Pause, play, seek, dono kar sakte hain</small></div></div><div class="upn"><small>Up next</small><button data-u="yt"><i style="background:#7a3cf0"></i><span><b>YouTube link</b><em>Paste karke chalao</em></span></button><button data-u="vf"><i style="background:#0a8f6a"></i><span><b>Apni video</b><em>Phone se stream</em></span></button><button data-u="q"><i style="background:#d9622b"></i><span><b>Playlist</b><em>Saath ke gaane</em></span></button></div><div class="gh"><input type="text" id="vurl" placeholder="YouTube link paste karo"><button class="btn" id="vyt">▶️</button><button class="btn ghost" id="vf">📁</button><button class="btn ghost" id="vqb">➕</button><input type="file" id="vfile" accept="video/*" class="hidden"></div><div class="gh" id="vt2"><button class="btn ghost" id="vmu">🎵</button><button class="btn ghost" id="vsb">💬</button><button class="btn ghost" id="vci">🌙</button><button class="btn ghost" id="vcd">⏳</button><select id="vql" class="xi" style="flex:2;margin:0"><option value="400000">Low</option><option value="1000000" selected>Medium</option><option value="2500000">High</option></select><input type="file" id="vsf" accept=".srt,.vtt,text/*" class="hidden"></div><p id="vhint" class="gs hidden"></p><div id="vbox"><div id="ytw" class="hidden"><div id="ytp"></div></div><video id="lv" class="hidden" controls playsinline></video><div id="sub"></div></div><div id="rc" class="hidden"><input type="range" id="rsl" min="0" max="100" value="0" step="1" style="width:100%;margin:8px 0 4px"><div class="gh"><button class="btn ghost" id="rb">⏪ 10</button><button class="btn" id="rp">⏯️</button><button class="btn ghost" id="rf">10 ⏩</button></div></div></div>
   <div id="xp" class="hidden"><div id="xc"></div></div>
   <div id="home">
     <div class="hcard"><div class="avs"><b id="hav1">M</b><b id="hav2">J</b></div><div><strong id="hptxt">Dono room mein hain</strong><small id="hpsub"></small></div><span class="hd" id="hdot"></span></div>
@@ -353,7 +394,7 @@ try{ $("name").value=$("gname").value=localStorage.nm||""; }catch(e){}
 const saveName=n=>{ try{localStorage.nm=n}catch(e){} };
 try{ $("rcode").value=localStorage.rc||""; $("rpin").value=$("gpin").value=localStorage.rp||""; }catch(e){}
 async function keepAwake(){ try{ await navigator.wakeLock.request("screen"); }catch(e){} }
-document.addEventListener("visibilitychange",()=>{ if(!document.hidden){ unread=0; document.title="Our Room"; if(conn&&conn.open) keepAwake(); if(peer&&peer.disconnected){ try{peer.reconnect()}catch(e){} } } });
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden){ unread=0; document.title="Our Room"; if(conn&&conn.open) keepAwake(); if(peer&&peer.disconnected){ try{peer.reconnect()}catch(e){} } kick(); } });
 
 $("createBtn").onclick = () => {
   myName = $("name").value.trim() || "Me"; saveName(myName); isHost = true;
@@ -387,13 +428,22 @@ $("joinBtn").onclick = () => {
   peer.on("open", () => { show("room"); rejoin(0); });
 };
 
-function rejoin(n){ if(isHost||!peer||peer.destroyed)return;
+let rjTok=0,reHost=false,lastKick=0,dropMsg=false;
+function rejoin(n,tok){ if(n===0||tok===undefined) tok=++rjTok; if(tok!==rjTok||isHost||!peer||peer.destroyed)return;
   if (conn && conn.open) return;
-  if (n > 8) { sysMsg("Connect nahi hua. Dusra banda page khula rakhe, ya network badal ke try karo."); return; }
-  const c = peer.connect(target||roomParam, { reliable: true });
+  if (n===4 && !dropMsg) { dropMsg=true; sysMsg("Wapas judne ki koshish chal rahi hai..."); }
+  try{ if(peer.disconnected) peer.reconnect(); }catch(e){}
+  let c; try{ c = peer.connect(target||roomParam, { reliable: true }); }catch(e){ setTimeout(()=>rejoin(n+1,tok),3000); return; }
   setConn(c);
-  setTimeout(() => { if (!c.open) { c.manual = true; try{c.close()}catch(e){} rejoin(n + 1); } }, 6000);
+  setTimeout(() => { if (tok!==rjTok) return; if (!c.open) { c.manual = true; try{c.close()}catch(e){} rejoin(n + 1, tok); } }, 6000 + Math.min(n,6)*1500);
 }
+/* auto-reconnect: kick whenever something looks dead */
+function kick(){ if(conn&&conn.open)return; if(!target||Date.now()-lastKick<3000)return; lastKick=Date.now();
+  if(!peer||peer.destroyed){ if(isHost){ reHost=true; hostAs(target); } else guestTo(target); return; }
+  if(peer.disconnected){ try{peer.reconnect()}catch(e){} }
+  if(!isHost) rejoin(0); }
+window.addEventListener("online",()=>setTimeout(kick,500));
+setInterval(()=>{ if(everConn&&!(conn&&conn.open)) kick(); },10000);
 
 function wirePeer(){
   peer.on("call", c => {
@@ -405,12 +455,15 @@ function wirePeer(){
     $("incoming").classList.remove("hidden");
   });
   peer.on("error", e => {
+    if (e.type==="unavailable-id" && permId && reHost) { const t=permId; try{peer.destroy()}catch(x){} setTimeout(()=>{reHost=true;hostAs(t)},3000); return; }
     if (e.type==="unavailable-id" && permId) { const t=permId; try{peer.destroy()}catch(x){} setTimeout(()=>guestTo(t),700); return; }
     if (e.type==="peer-unavailable" && target && target.startsWith("kp") && !everConn && !isHost && permTry<6) { const t=target; try{peer.destroy()}catch(x){} setTimeout(()=>hostAs(t),300); return; }
     if (e.type === "peer-unavailable") sysMsg("Room nahi mila. Link sahi hai? Banane wala page khula rakhe.");
+    else if (["network","server-error","socket-error","socket-closed","disconnected"].includes(e.type)) { setTimeout(kick,3000); }
     else sysMsg("Error: " + e.type);
   });
-  peer.on("disconnected", () => { try { peer.reconnect(); } catch(e){} });
+  peer.on("disconnected", () => { try { peer.reconnect(); } catch(e){} setTimeout(()=>{ if(peer&&peer.disconnected) kick(); },4000); });
+  peer.on("close", () => setTimeout(kick,2000));
 }
 
 /* ---------- permanent room ---------- */
@@ -428,7 +481,7 @@ $("permBtn").onclick=()=>{ try{ if("Notification" in window&&Notification.permis
 function setConn(c){
   conn = c;
   c.on("open", () => {
-    setStatus("online", true); lastRx = Date.now(); keepAwake(); everConn = true;
+    dropMsg=false; reHost=false; rjTok++; setStatus("online", true); lastRx = Date.now(); keepAwake(); everConn = true;
     sysMsg("Connected. Ab baat karo ya game khelo 🎮");
     c.send({ t: "hello", name: myName, pin: isHost ? undefined : myPin });
   });
@@ -454,7 +507,7 @@ function setConn(c){
   });
   c.on("close", () => {
     if (c.manual) return;
-    setStatus("disconnect ho gaya", false); sysMsg(otherName + " chali gayi."); endCall(false);
+    setStatus("disconnect ho gaya", false); if(conn===c||!conn) sysMsg("Connection toot gaya, wapas judne ki koshish..."); endCall(false);
     if (!isHost && peer && !peer.destroyed) setTimeout(() => rejoin(0), 2000);
   });
 }
@@ -462,6 +515,7 @@ setInterval(() => {
   if (!conn || !conn.open) return;
   conn.send({ t: "p", ts: Date.now() });
   if (Date.now() - lastRx > 25000) setStatus("network weak...", false);
+  if (Date.now() - lastRx > 45000) { try{ conn.close(); }catch(e){} }
 }, 8000);
 function announceArrive(c){
   beep(784,.08);
@@ -925,6 +979,10 @@ function onX(d){
  else if(d.t==="gs")wGuessed(false)}
 /* ---------- photos ---------- */
 function addImg(src,who,name){prune();if(who==="them"){navigator.vibrate&&navigator.vibrate(30);beep()}const d=document.createElement("div");d.className="m "+who;if(who==="them"){const t=document.createElement("small");t.textContent=name;d.appendChild(t)}const i=new Image();i.src=src;i.onload=()=>{$("msgs").scrollTop=1e9};d.appendChild(i);$("msgs").appendChild(d);$("msgs").scrollTop=1e9}
+const pvClose=()=>$("pv").classList.add("hidden");
+$("msgs").addEventListener("click",e=>{const i=e.target;if(i.tagName==="IMG"&&i.closest(".m")){$("pvi").src=i.src;$("pvd").href=i.src;$("pvd").download="photo-"+Date.now()+".jpg";$("pv").classList.remove("hidden")}});
+$("pv").addEventListener("click",e=>{if(e.target.id!=="pvd")pvClose()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")pvClose()});
 $("imgBtn").onclick=()=>$("imgIn").click();
 $("imgIn").onchange=e=>{const f=e.target.files[0];e.target.value="";if(!f||!conn||!conn.open)return;const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const k=Math.min(1,640/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*k;c.height=im.height*k;c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);const d=c.toDataURL("image/jpeg",.6);conn.send({t:"img",d});addImg(d,"me")};im.onerror=()=>URL.revokeObjectURL(u);im.src=u};
 /* ---------- watch together (YouTube + own videos) ---------- */
@@ -1304,6 +1362,35 @@ document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>goTab(b.datas
 document.querySelectorAll("#home [data-c]").forEach(b=>b.onclick=()=>{const c=b.dataset.c;if(c==="call")$("voiceBtn").click();else if(c==="video")$("videoBtn").click();else if(c==="draw")$("wbtn").click();else goTab("watch")});
 $("hmb").onclick=()=>xShow(true);
 setInterval(()=>{if(RM.classList.contains("home"))refreshHome()},2000);
+/* v3: titles per tab, chat header, voice note, watch rows, play rows */
+(function(){const g=$("greet"),h=document.querySelector("header h1"),st=$("status"),hl=document.querySelector(".hl"),CLR=["#5b5bd6","#d9622b","#0a8f6a","#c2185b","#7a3cf0","#0a74a8"];
+hl.appendChild(st);
+const u=()=>{const t=curTab(),on=(typeof otherName==="string"&&otherName)||"Wo";document.body.dataset.tab=t;
+ h.textContent=t==="room"?"Our Room":t==="watch"?"Watch together":t==="play"?"Play":on;$("hav").textContent=on.charAt(0).toUpperCase();
+ const m=(myName||"M").charAt(0).toUpperCase();$("wa1").textContent=m;$("wa2").textContent=on.charAt(0).toUpperCase()};
+const _sy=sync;sync=function(){_sy();u()};u();new MutationObserver(u).observe($("room"),{attributes:true,attributeFilter:["class"]});
+$("hback").onclick=()=>goTab("room");$("hcall").onclick=()=>$("voiceBtn").click();$("hvid").onclick=()=>$("videoBtn").click();
+document.querySelectorAll(".upn [data-u]").forEach(b=>b.onclick=()=>{const k=b.dataset.u;if(k==="yt"){$("vp").classList.toggle("showin");$("vurl").focus()}else if(k==="vf")$("vf").click();else $("vqb").click()});
+addAud=function(src,who,name){prune();const d=document.createElement("div");d.className="m "+who;if(who==="them"){navigator.vibrate&&navigator.vibrate(30);beep()}
+ const a=new Audio(src),w=document.createElement("div");w.className="vnp";w.innerHTML='<button>▶</button><div class="bar"><i></i></div><span>0:00</span>';
+ const bt=w.querySelector("button"),pr=w.querySelector("i"),tx=w.querySelector("span"),f=x=>Math.floor(x/60)+":"+String(Math.floor(x%60)).padStart(2,"0");
+ a.onloadedmetadata=()=>{if(isFinite(a.duration))tx.textContent=f(a.duration)};a.ontimeupdate=()=>{if(a.duration)pr.style.width=a.currentTime/a.duration*100+"%"};
+ a.onended=()=>{bt.textContent="▶";pr.style.width="0"};bt.onclick=e=>{e.stopPropagation();if(a.paused){a.play();bt.textContent="❚❚"}else{a.pause();bt.textContent="▶"}};
+ d.appendChild(w);$("msgs").appendChild(d);$("msgs").scrollTop=1e9};
+const _mh=menuHTML;menuHTML=function(){const ks=Object.keys(G),r=ks[Math.floor(Math.random()*ks.length)];
+ const rows=ks.map((k,i)=>'<button class="btn ghost" data-g="'+k+'"><i style="background:'+CLR[i%CLR.length]+'">'+G[k].e+'</i><span>'+G[k].n+'</span><b>Khelo</b></button>').join("");
+ return '<button class="pbn" data-g="'+r+'"><small>Aaj ka game</small><strong>'+G[r].n+'</strong></button><div class="menu">'+rows+'</div>'};
+})();
+
+(function(){const S=d=>'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>',
+LNK=S('<path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/>'),
+BELL=S('<path d="M6 16v-5a6 6 0 0112 0v5l1.5 2h-15zM10 20a2 2 0 004 0"/>'),
+BELLX=S('<path d="M6 16v-5a6 6 0 0112 0v5l1.5 2h-15zM10 20a2 2 0 004 0M4 4l16 16"/>'),
+PAL=S('<path d="M12 3a9 9 0 100 18c1.3 0 2-.8 2-1.8 0-1-.7-1.4-.7-2.3 0-.9.7-1.6 1.7-1.6H17a4 4 0 004-4c0-4-4-8.3-9-8.3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/>'),
+DOTS=S('<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>');
+const ic=()=>{$("lnk").innerHTML=LNK;$("snd").innerHTML=snd?BELL:BELLX;$("thm").innerHTML=PAL};
+ic();["snd","thm"].forEach(i=>$(i).addEventListener("click",ic));window.__ic={LNK,BELL,BELLX,PAL,DOTS,ic};
+})();
 </script>
 
 </body>
