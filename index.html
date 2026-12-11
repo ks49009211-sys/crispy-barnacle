@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0f1115">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💬</text></svg>">
 <title>Our Room</title>
@@ -152,6 +152,42 @@ body{background:radial-gradient(120% 60% at 50% -10%,var(--glow,#1b2433) 0,var(-
 #act{position:fixed;z-index:55;display:flex;align-items:center;gap:2px;background:var(--panel);border:1px solid var(--line);border-radius:26px;padding:4px 8px;box-shadow:0 8px 28px #0009}
 #act button{background:none;border:0;font-size:22px;padding:4px 6px;color:var(--text);cursor:pointer;border-radius:50%}#act .rpb{font-size:13px;font-weight:700;padding:6px 12px;border-radius:16px;border:1px solid var(--line);margin-left:4px}
 #rpv{display:flex;align-items:center;gap:8px;margin:0 12px;padding:7px 12px;background:var(--panel);border-left:3px solid var(--rose);border-radius:12px;font-size:13px;color:var(--muted)}#rpt{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#rpv button{background:none;border:0;color:inherit;font-size:16px;padding:0 4px}
+/* floating call window */
+#callArea{position:fixed;top:64px;right:10px;left:auto;width:120px;height:170px;min-height:0;margin:0;z-index:50;border-radius:18px;box-shadow:0 6px 20px rgba(0,0,0,.5);touch-action:none;overflow:hidden}
+#callArea.big{left:10px;right:10px;width:auto;max-width:480px;margin:0 auto;height:50vh}
+#callArea:not(.big) #local{width:30%;height:auto;aspect-ratio:3/4;left:5px;top:5px;right:auto;bottom:auto;border-width:1px;border-radius:8px}
+#callArea.big #local{width:92px;height:128px;right:10px;bottom:62px;border-width:2px;border-radius:12px}
+#callArea:not(.big) #callBar{display:none}
+#crz{display:none;position:absolute;right:0;bottom:0;width:30px;height:30px;z-index:3;touch-action:none;background:linear-gradient(135deg,transparent 52%,rgba(255,255,255,.9) 52%,rgba(255,255,255,.9) 60%,transparent 60%,transparent 72%,rgba(255,255,255,.9) 72%,rgba(255,255,255,.9) 80%,transparent 80%)}
+#callArea:not(.big) #crz{display:block}
+#callArea:not(.big) #audioOnly{font-size:11px;text-align:center;padding:6px}
+
+/* typing bubble and seen */
+#tyb{display:flex;gap:4px;align-items:center;padding:13px 15px}
+#tyb i{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:tyd 1s infinite}
+#tyb i:nth-child(2){animation-delay:.15s}#tyb i:nth-child(3){animation-delay:.3s}
+@keyframes tyd{0%,60%,100%{opacity:.3;transform:none}30%{opacity:1;transform:translateY(-3px)}}
+#seenl{align-self:flex-end;font-size:11px;color:var(--muted);margin:-4px 4px 0}
+/* Cream skin (Instagram-inspired, own look) */
+.lt header{border-bottom:0;padding:14px 18px 8px}
+.lt header h1{font-size:26px;font-weight:800;letter-spacing:-.5px}
+.lt header button{background:#fff;box-shadow:0 2px 8px rgba(43,27,36,.1)}
+.lt #status{background:#fff;color:#7a6570;box-shadow:0 2px 8px rgba(43,27,36,.08)}
+.lt .m.me{background:linear-gradient(135deg,#e85a4f,#c2325a);color:#fff;border-radius:20px 20px 6px 20px}
+.lt .m.them{background:#fff;color:var(--text);box-shadow:0 2px 8px rgba(43,27,36,.08);border-radius:20px 20px 20px 6px}
+.lt .sys{background:#fff;color:var(--muted)}
+.lt #bar{border-top:0;padding:8px 12px 4px}
+.lt #bar input{background:#fff;color:var(--text);border:0;box-shadow:0 2px 10px rgba(43,27,36,.08)}
+.lt #bar .btn.ghost{background:#fff;border:0;color:var(--text);box-shadow:0 2px 8px rgba(43,27,36,.08)}
+.lt #bar #sendBtn{background:linear-gradient(135deg,#ff9a6b,#e04a6b);color:#fff}
+.lt .btn:not(.ghost):not(.bad){color:#fff}
+.lt input[type=text]{background:#fff;color:var(--text)}
+.lt #callBtns{background:#fff;border:0;box-shadow:0 8px 24px rgba(224,74,107,.18)}
+.lt #callBtns .btn{color:var(--text)}
+.lt #callBtns #gameBtn{background:linear-gradient(135deg,#ff9a6b,#e04a6b);color:#fff}
+.lt .dock{padding:2px 14px 12px}
+.lt #incoming{background:#fff;border:0;box-shadow:0 4px 16px rgba(43,27,36,.1)}
+.lt .sw.on{border-color:#2b1b24}
 </style>
 </head>
 <body>
@@ -205,10 +241,12 @@ body{background:radial-gradient(120% 60% at 50% -10%,var(--glow,#1b2433) 0,var(-
     <div id="audioOnly" class="hidden">Voice call chal rahi hai</div>
     <video id="local" autoplay playsinline muted></video>
     <div id="callBar">
+      <button class="btn ghost" id="minBtn">Chhota</button>
       <button class="btn ghost" id="muteBtn">Mute</button>
       <button class="btn ghost" id="camBtn">Camera off</button>
       <button class="btn bad" id="endBtn">End</button>
     </div>
+    <div id="crz"></div>
   </div>
   <div id="gp" class="hidden"></div>
   <div id="wb" class="hidden"><canvas id="cv"></canvas><div class="wt"><span id="cols"></span><button class="btn ghost" id="wsz">✏️ 4</button><button class="btn ghost" id="wun">↩️</button><button class="btn ghost" id="wclr">🧹</button><button class="btn ghost" id="wsv">💾</button></div><div class="wt"><button class="btn" id="wwd">🎲 New word (main banaunga)</button><b id="wword"></b></div></div>
@@ -342,7 +380,7 @@ $("permBtn").onclick=()=>{ try{ if("Notification" in window&&Notification.permis
 function setConn(c){
   conn = c;
   c.on("open", () => {
-    setStatus("connected", true); lastRx = Date.now(); keepAwake(); everConn = true;
+    setStatus("online", true); lastRx = Date.now(); keepAwake(); everConn = true;
     sysMsg("Connected. Ab baat karo ya game khelo 🎮");
     c.send({ t: "hello", name: myName, pin: isHost ? undefined : myPin });
   });
@@ -363,7 +401,7 @@ function setConn(c){
     else if (d.t === "rx") onRx(d);
     else if (d.t === "end") endCall(false);
     else if (d.t === "p") c.send({ t: "q", ts: d.ts });
-    else if (d.t === "q") setStatus("connected · " + (Date.now() - d.ts) + "ms", true);
+    else if (d.t === "q") setStatus("online · " + (Date.now() - d.ts) + "ms", true);
     else if (d.t === "g") onGame(d); else onX(d);
   });
   c.on("close", () => {
@@ -442,7 +480,7 @@ function endCall(notify){
   if (pendingCall) { pendingCall = null; $("incoming").classList.add("hidden"); }
   if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
   $("remote").srcObject = null; $("local").srcObject = null;
-  $("callArea").classList.add("hidden");
+  $("callArea").classList.add("hidden");window.callShrink&&callShrink();
 }
 $("endBtn").onclick = () => endCall(true);
 $("muteBtn").onclick = () => {
@@ -792,12 +830,12 @@ const _ogp=openGP;openGP=v=>{if(v&&wbOpen)wbShow(false);_ogp(v)};
 const _og=onGame;onGame=d=>{_og(d);if(d.k==="m")beep(520,.05)};
 
 /* ---------- fx, sound, theme, typing ---------- */
-let AC,snd=true,wbOpen=false,tyT,lt=0,ti=0;try{snd=localStorage.sn!=="0";ti=+localStorage.th||0}catch(e){}
+let AC,snd=true,wbOpen=false,tyT,lt=0,ti=0;try{snd=localStorage.sn!=="0";ti=+localStorage.th2||0}catch(e){}
 function beep(f=660,d=.08){if(!snd)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.value=.05;o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
 function fly(e,n=1){for(let i=0;i<n;i++){if(document.querySelectorAll(".fl").length>40)return;const x=document.createElement("span");x.className="fl";x.textContent=e;x.style.left=10+Math.random()*80+"%";x.style.animationDelay=i*70+"ms";x.addEventListener("animationend",()=>x.remove());document.body.appendChild(x)}}
-const AL=["#ff7a93","#7aa7ff","#5fd39a","#ffb35c","#b58cff"];
+const AL=["#e04a6b","#ff7a93","#7aa7ff","#5fd39a","#ffb35c","#b58cff"];
 function setTh(){document.documentElement.style.setProperty("--rose",AL[ti]);document.documentElement.style.setProperty("--mine",AL[ti])}setTh();
-$("thm").onclick=()=>{ti=(ti+1)%AL.length;setTh();try{localStorage.th=ti}catch(e){}};
+$("thm").onclick=()=>{ti=(ti+1)%AL.length;setTh();try{localStorage.th2=ti}catch(e){}};
 $("snd").textContent=snd?"🔔":"🔕";
 $("snd").onclick=()=>{snd=!snd;$("snd").textContent=snd?"🔔":"🔕";try{localStorage.sn=snd?1:0}catch(e){}};
 $("qe").innerHTML=["💓","❤️","😘","😂","😮","🔥","👏","🥺","🎉"].map(e=>`<button>${e}</button>`).join("");
@@ -829,7 +867,7 @@ function wRound(w,mine){clearInterval(wtm);secret=mine?null:w;strokes=[];clr();l
 function wGuessed(mine){clearInterval(wtm);secret=null;$("wword").textContent="🎉 Guess ho gaya!";if(mine){W[0]++;fly("🎉",8);beep(880,.15)}else W[1]++;svW();sysMsg(mine?"🎉 Tune sahi guess kiya!":"🎉 "+otherName+" ne guess kar liya!")}
 $("wwd").onclick=()=>{const w=WR[Math.floor(Math.random()*WR.length)];wRound(w,true);if(conn&&conn.open)conn.send({t:"w",w});sysMsg("Tu draw kar, "+otherName+" chat mein guess karega ✏️")};
 function onX(d){
- if(d.t==="ty"){const p=$("status").textContent;$("status").textContent=otherName+" typing…";clearTimeout(tyT);tyT=setTimeout(()=>setStatus("connected",true),2500)}
+ if(d.t==="ty"){$("status").textContent="typing…";showTy();clearTimeout(tyT);tyT=setTimeout(()=>{hideTy();setStatus("online",true)},2500)}
  else if(d.t==="fx"){fly(String(d.e).slice(0,4),3);beep(880,.06);navigator.vibrate&&navigator.vibrate([80,60,80])}
  else if(d.t==="img"&&typeof d.d==="string"&&d.d.length<5e5&&d.d.startsWith("data:image/jpeg;base64,"))addImg(d.d,"them",otherName)
  else if(d.t==="d"&&Array.isArray(d.s)){d.s.slice(0,200).forEach(a=>{if(a&&[a.a,a.b,a.x,a.y].every(n=>typeof n==="number")&&/^#[0-9a-f]{6}$/i.test(a.c)){const b={a:a.a,b:a.b,x:a.x,y:a.y,c:a.c,z:Math.min(40,Math.max(1,+a.z||4)),s:"r"+(a.s|0)};strokes.push(b);if(strokes.length>4000)strokes.shift();seg(b)}});if(!wbOpen)$("wbtn").textContent="🎨•"}
@@ -1149,13 +1187,44 @@ act.addEventListener("click",e=>{const t=e.target.closest("button");if(!t||!actR
  act.classList.add("hidden")});
 document.addEventListener("pointerdown",e=>{if(!act.contains(e.target))act.classList.add("hidden")});$("msgs").addEventListener("scroll",()=>act.classList.add("hidden"));
 $("rpx").onclick=takeRp;
-const TH=[["Slate","#0f1115","#1b2433","#7aa7ff"],["Forest","#0a1612","#163f33","#5fd39a"],["Ocean","#07131f","#0f3a5c","#5fc8e8"],["Sunset","#1a0f0d","#5a2a1c","#ffb35c"],["Rose","#1a0d18","#4a1f40","#ff7a93"]];
-setTh=function(){const [n,bg,gl,ac]=TH[ti%TH.length],r=document.documentElement.style,mx=p=>"color-mix(in srgb,"+bg+" "+p+"%,#fff)";
- r.setProperty("--bg",bg);r.setProperty("--glow",gl);r.setProperty("--panel",mx(91));r.setProperty("--line",mx(83));r.setProperty("--theirs",mx(87));r.setProperty("--rose",ac);r.setProperty("--mine",ac);
+const TH=[["Cream","#fff5ee","#ffe3d6","#e04a6b","L"],["Slate","#0f1115","#1b2433","#7aa7ff"],["Forest","#0a1612","#163f33","#5fd39a"],["Ocean","#07131f","#0f3a5c","#5fc8e8"],["Sunset","#1a0f0d","#5a2a1c","#ffb35c"],["Rose","#1a0d18","#4a1f40","#ff7a93"]];
+setTh=function(){const [n,bg,gl,ac,lt]=TH[ti%TH.length],L=lt==="L",r=document.documentElement.style,mx=p=>"color-mix(in srgb,"+bg+" "+p+"%,#fff)";
+ r.setProperty("--bg",bg);r.setProperty("--glow",gl);r.setProperty("--panel",L?"#ffffff":mx(91));r.setProperty("--line",L?"#ecd9cf":mx(83));r.setProperty("--theirs",L?"#ffffff":mx(87));r.setProperty("--text",L?"#2b1b24":"#eef1f7");r.setProperty("--muted",L?"#7a6570":"#8b93a7");r.colorScheme=L?"light":"dark";document.documentElement.classList.toggle("lt",L);r.setProperty("--rose",ac);r.setProperty("--mine",ac);
  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=bg};
 setTh();
 $("thm").addEventListener("click",()=>{const d=document.createElement("div");d.className="toast";d.textContent="🎨 "+TH[ti%TH.length][0];d.addEventListener("animationend",()=>d.remove());document.body.appendChild(d)});
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+
+/* call window: drag, pinch or corner-drag to resize, tap to enlarge */
+(function(){const a=$("callArea"),z=$("crz"),P=new Map();let g=null,mv=false,sm=null;
+const cl=(v,lo,hi)=>Math.max(lo,Math.min(hi,v)),RT=1.36,isBig=()=>a.classList.contains("big");
+const pin=()=>{const r=a.getBoundingClientRect();a.style.left=r.left+"px";a.style.top=r.top+"px";a.style.right="auto"};
+const dist=()=>{const q=[...P.values()];return Math.hypot(q[0].x-q[1].x,q[0].y-q[1].y)||1};
+function setW(w,l,t){w=cl(w,90,Math.min(320,innerWidth-12));const h=w*RT;a.style.width=w+"px";a.style.height=h+"px";a.style.left=cl(l,0,innerWidth-w)+"px";a.style.top=cl(t,0,innerHeight-h)+"px";a.style.right="auto"}
+a.addEventListener("pointerdown",e=>{if(isBig()||e.target.closest("button"))return;P.set(e.pointerId,{x:e.clientX,y:e.clientY});try{a.setPointerCapture(e.pointerId)}catch(x){}
+ const r=a.getBoundingClientRect();
+ if(P.size>=2){const c=r;g={t:"pinch",d0:dist(),w0:r.width,cx:r.left+r.width/2,cy:r.top+r.height/2};mv=true}
+ else if(e.target===z){pin();g={t:"rz",sx:e.clientX,w0:r.width,l:r.left,tp:r.top};mv=true}
+ else{g={t:"drag",sx:e.clientX,sy:e.clientY,l:r.left,tp:r.top};mv=false}});
+a.addEventListener("pointermove",e=>{if(!g||!P.has(e.pointerId))return;P.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(g.t==="pinch"&&P.size>=2){const w=g.w0*dist()/g.d0,h=w*RT;setW(w,g.cx-w/2,g.cy-h/2)}
+ else if(g.t==="rz"){setW(Math.min(g.w0+(e.clientX-g.sx),innerWidth-g.l),g.l,g.tp)}
+ else if(g.t==="drag"){const dx=e.clientX-g.sx,dy=e.clientY-g.sy;if(Math.abs(dx)>6||Math.abs(dy)>6)mv=true;if(mv){a.style.right="auto";a.style.left=cl(g.l+dx,0,innerWidth-a.offsetWidth)+"px";a.style.top=cl(g.tp+dy,0,innerHeight-a.offsetHeight)+"px"}}});
+const up=e=>{if(!P.has(e.pointerId))return;P.delete(e.pointerId);if(P.size===0){if(g&&g.t==="drag"&&!mv)enlarge();g=null}else if(g&&g.t==="pinch"){g=null}};
+a.addEventListener("pointerup",up);a.addEventListener("pointercancel",up);
+function enlarge(){const r=a.getBoundingClientRect();sm={l:r.left,t:r.top,w:r.width,h:r.height};a.classList.add("big");["left","top","right","width","height"].forEach(k=>a.style[k]="")}
+window.callShrink=function(){if(!isBig())return;a.classList.remove("big");if(sm){a.style.left=cl(sm.l,0,innerWidth-sm.w)+"px";a.style.top=cl(sm.t,0,innerHeight-sm.h)+"px";a.style.right="auto";a.style.width=sm.w+"px";a.style.height=sm.h+"px"}};
+$("minBtn").onclick=()=>window.callShrink();
+})();
+
+/* typing bubble and seen label */
+function showTy(){let b=$("tyb");if(!b){b=document.createElement("div");b.id="tyb";b.className="m them";b.innerHTML="<i></i><i></i><i></i>"}$("msgs").appendChild(b);$("msgs").scrollTop=1e9}
+function hideTy(){const b=$("tyb");if(b)b.remove()}
+function updSeen(){const o=$("seenl");if(o)o.remove();let k=-1;for(let n=H.length-1;n>=0;n--){if(H[n].w==="me"){k=n;break}if(H[n].w==="them")return}
+ if(k<0||H[k].k!==3)return;const d=document.querySelector('.m[data-l="'+H[k].l+'"]');if(!d)return;const l=document.createElement("div");l.id="seenl";l.textContent="seen";d.after(l)}
+const _am=addMsg;addMsg=function(){hideTy();const r=_am.apply(this,arguments);updSeen();return r};
+const _pt=paint;paint=function(R,d){_pt(R,d);updSeen()};
+updSeen();
 </script>
 
 </body>
