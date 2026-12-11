@@ -264,6 +264,16 @@ body[data-tab=play] #gp{flex:1;max-height:none;min-height:0;overflow-y:auto;padd
 
 .ic{width:20px;height:20px;display:block}header button .ic{margin:auto}
 .hm,#mood{display:none!important}
+.gcat{margin:0 0 10px;border-radius:26px;background:var(--panel);box-shadow:0 4px 16px rgba(0,0,0,.1);overflow:hidden;text-align:left}
+.gcat>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:14px 16px;font-weight:800;font-size:16px;cursor:pointer;color:var(--text)}
+.gcat>summary::-webkit-details-marker{display:none}
+.gcat>summary i{width:40px;height:40px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:20px;flex:none}
+.gcat>summary small{margin-left:auto;color:var(--muted);font-weight:700;font-size:13px}
+.gcat>summary::after{content:"›";font-size:24px;color:var(--muted);transform:rotate(90deg);transition:transform .2s;line-height:1}
+.gcat[open]>summary::after{transform:rotate(-90deg)}
+.gcat .menu{padding:0 10px 12px;margin:0!important}
+.lt #gp .gcat .menu .btn{box-shadow:none;background:#fff4f1;border-radius:22px}
+
 #vmw{position:absolute;inset:0;display:none}#vmw iframe{width:100%;height:100%;border:0}
 #vbox[data-m=vim] #vmw{display:block}#vbox[data-m=vim] #ytw,#vbox[data-m=vim] #lv{display:none!important}#vbox[data-m=vim]::after{display:none!important}
 #vov{position:absolute;top:8px;right:8px;z-index:6;display:flex;gap:6px}#vbox:not(.has) #vov{display:none}
@@ -1558,6 +1568,25 @@ $("fsb1").onclick=()=>seekBy(-10);$("fsb2").onclick=()=>seekBy(10);
 $("fsp").onclick=()=>{if(vm==="rs"){rctl(rc.p?"play":"pause");return}const pl=playNow();
  try{if(vm==="yt")pl?yp.pauseVideo():yp.playVideo();else if(vm==="vim")pl?vp.pause():vp.play();else pl?lv.pause():lv.play().catch(blocked)}catch(e){}};
 setInterval(()=>{vb.classList.toggle("has",!!vm);$("vrate").style.display=vm==="rs"?"none":""},700);
+})();
+
+/* ===== games menu in categories ===== */
+(function(){
+const CATS=[
+ ["🎯","Board & Strategy","#5b5bd6","ttt c4 dots nim ldo gom mem hang mast hunt snk"],
+ ["🎲","Luck & Cards","#d9622b","rps dice pig bj num coin ball hl"],
+ ["⚡","Speed Race","#0a8f6a","tap tapb math scr typ odd emo stroop sq sp"],
+ ["🧠","Quiz & Brain","#0a74a8","gk flag kq rid tf"],
+ ["💞","Couple Fun","#e04a6b","td wyr wml nhie deep date rate cmp chal"]];
+const where={};CATS.forEach((c,i)=>c[3].split(" ").forEach(k=>where[k]=i));
+const op=new Set([0]);window.gOpenCats=op;
+menuHTML=function(){const ks=Object.keys(G),r=ks[Math.floor(Math.random()*ks.length)],groups=CATS.map(()=>[]),more=[];
+ ks.forEach(k=>{const i=where[k];(i===undefined?more:groups[i]).push(k)});
+ const sec=(i,ic,nm,clr,list)=>list.length?'<details class="gcat" data-ci="'+i+'"'+(op.has(i)?" open":"")+'><summary><i style="background:'+clr+'">'+ic+'</i>'+nm+'<small>'+list.length+'</small></summary><div class="menu">'+list.map(k=>'<button class="btn ghost" data-g="'+k+'"><i style="background:'+clr+'">'+G[k].e+'</i><span>'+G[k].n+'</span><b>Khelo</b></button>').join("")+'</div></details>':"";
+ let h='<button class="pbn" data-g="'+r+'"><small>Aaj ka game</small><strong>'+G[r].n+'</strong></button>';
+ CATS.forEach((c,i)=>h+=sec(i,c[0],c[1],c[2],groups[i]));h+=sec(9,"✨","Aur games","#7a3cf0",more);return h};
+$("gp").addEventListener("toggle",e=>{const d=e.target;if(d&&d.dataset&&d.dataset.ci!==undefined){const i=+d.dataset.ci;d.open?op.add(i):op.delete(i)}},true);
+if(typeof gpOpen!=="undefined"&&gpOpen&&!cur)render();
 })();
 </script>
 
